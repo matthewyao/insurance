@@ -1,0 +1,69 @@
+{
+  "version": "v8_generalization_safe_remote_bge",
+  "created_at": "2026-06-27",
+  "purpose": "泛化安全基线：默认关闭训练画像、案例近邻、风险案例先验，避免记忆300条训练样本；保留远端BGE-M3、BM25、原文增强、风险类型分类器和通用场景画像。",
+  "data_observation": {
+    "gold_cases": 500,
+    "train_queries": 300,
+    "public_validation_queries": 200,
+    "raw_text_files": 9999,
+    "train_unique_gold_cases": 126,
+    "public_validation_unique_gold_cases": 34,
+    "train_public_gold_overlap": 2,
+    "never_gold_in_train_or_public": 342
+  },
+  "config": {
+    "COMPETITION_TRAIN_PROFILE_INDEX": "0",
+    "COMPETITION_LABELED_CASE_NEIGHBOR": "0",
+    "COMPETITION_LABELED_RISK_PRIOR": "0",
+    "COMPETITION_LABELED_RISK_CLASSIFIER": "1",
+    "COMPETITION_REMOTE_EMBEDDING": "1",
+    "COMPETITION_REMOTE_EMBEDDING_URL": "http://221.226.39.110:11434/api/embeddings",
+    "COMPETITION_REMOTE_EMBEDDING_MODEL": "bge-m3:latest",
+    "COMPETITION_SCORE_FACET_MAX": "0.32",
+    "COMPETITION_SCORE_FACET_UNIT": "0.14"
+  },
+  "index": {
+    "rows": 1583,
+    "embedding_provider": "remote_bge_m3"
+  },
+  "metrics": {
+    "train_case_holdout": {
+      "recall_at_1": 0.1167,
+      "recall_at_3": 0.2133,
+      "recall_at_5": 0.27,
+      "recall_at_10": 0.36,
+      "mrr": 0.1843,
+      "ndcg_at_5": 0.1757,
+      "risk_f1": 0.5474,
+      "joint_at_5": 0.2633
+    },
+    "train_cv_same_safe_config": {
+      "recall_at_1": 0.1167,
+      "recall_at_3": 0.2133,
+      "recall_at_5": 0.27,
+      "recall_at_10": 0.36,
+      "mrr": 0.1843,
+      "ndcg_at_5": 0.1757,
+      "risk_f1": 0.5474,
+      "joint_at_5": 0.2633
+    },
+    "public_validation_observe_only": {
+      "recall_at_1": 0.0,
+      "recall_at_3": 0.0,
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.01,
+      "mrr": 0.0013,
+      "ndcg_at_5": 0.0,
+      "risk_f1": 0.5616,
+      "joint_at_5": 0.0
+    }
+  },
+  "comparison": {
+    "previous_train_neighbor_high_train_cv": {
+      "recall_at_5": 0.8333,
+      "risk_f1": 0.5474,
+      "note": "该模式依赖训练query近邻和训练案例画像，在train_cv上高，但train_case_holdout为0，公开验证Recall@5约0.01，隐藏集风险高。"
+    }
+  }
+}

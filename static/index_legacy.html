@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>保险营销合规检索竞赛工作台</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --panel: #ffffff;
+      --ink: #172033;
+      --muted: #667085;
+      --line: #d5dde8;
+      --brand: #0f766e;
+      --blue: #2457c5;
+      --amber: #a15c07;
+      --red: #b42318;
+      --green: #16763f;
+      --soft: #f8fafc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 22px;
+      background: #111827;
+      color: #fff;
+    }
+    h1 { margin: 0; font-size: 19px; letter-spacing: 0; }
+    h2 { margin: 0 0 12px; font-size: 16px; }
+    h3 { margin: 0 0 8px; font-size: 14px; }
+    button, input, textarea, select {
+      font: inherit;
+    }
+    button {
+      border: 0;
+      border-radius: 6px;
+      padding: 9px 12px;
+      color: #fff;
+      background: var(--brand);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.secondary { background: var(--blue); }
+    button.plain { color: var(--ink); background: #e7edf5; }
+    button.warn { background: var(--amber); }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 9px 10px;
+      color: var(--ink);
+      background: #fff;
+    }
+    textarea { min-height: 132px; resize: vertical; line-height: 1.55; }
+    label { display: block; margin: 10px 0 6px; color: var(--muted); font-size: 12px; }
+    main {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      min-height: calc(100vh - 68px);
+    }
+    nav {
+      border-right: 1px solid var(--line);
+      background: #fff;
+      padding: 14px;
+    }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      margin-bottom: 7px;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid transparent;
+      font-weight: 700;
+    }
+    .nav-btn.active {
+      color: var(--ink);
+      background: #eef6f5;
+      border-color: #b9d7d4;
+    }
+    .content {
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+    .section { display: none; }
+    .section.active { display: grid; gap: 14px; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 15px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 12px;
+      background: var(--soft);
+    }
+    .metric strong { display: block; font-size: 24px; line-height: 1.2; }
+    .metric span { color: var(--muted); font-size: 12px; }
+    .muted { color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .ok { color: var(--green); background: #eaf8ef; }
+    .bad { color: var(--red); background: #fdecec; }
+    .info { color: var(--blue); background: #eaf1ff; }
+    .caution { color: var(--amber); background: #fff6e6; }
+    .item {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 12px;
+      background: #fff;
+    }
+    .item + .item { margin-top: 10px; }
+    .item-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: start;
+      margin-bottom: 7px;
+    }
+    .tag {
+      display: inline-flex;
+      margin: 3px 4px 3px 0;
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: #174ea6;
+      background: #e8f2ff;
+      font-size: 12px;
+    }
+    .trace {
+      margin-top: 8px;
+      padding: 9px;
+      border-radius: 6px;
+      background: var(--soft);
+      font-size: 12px;
+      line-height: 1.6;
+      color: #344054;
+    }
+    pre {
+      margin: 0;
+      padding: 12px;
+      border-radius: 7px;
+      background: #101828;
+      color: #e7edf8;
+      min-height: 120px;
+      max-height: 320px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 9px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-size: 12px; background: var(--soft); }
+    .split {
+      display: grid;
+      grid-template-columns: minmax(320px, 42%) 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    .empty {
+      padding: 22px;
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      color: var(--muted);
+      background: #fff;
+      text-align: center;
+    }
+    @media (max-width: 980px) {
+      header { display: block; }
+      main { grid-template-columns: 1fr; }
+      nav { border-right: 0; border-bottom: 1px solid var(--line); }
+      .grid-2, .grid-3, .grid-4, .split { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>保险营销合规检索竞赛工作台</h1>
+      <div class="muted" style="color:#c7d2e4">面向赛题：导入 500 案例，评测 300 训练查询，生成 200 条提交结果</div>
+    </div>
+    <div class="row">
+      <button class="plain" onclick="refreshAll()">刷新总览</button>
+      <button class="secondary" onclick="quickRun()">导入并评测</button>
+    </div>
+  </header>
+
+  <main>
+    <nav>
+      <button class="nav-btn active" onclick="showSection('overview', this)">竞赛总览</button>
+      <button class="nav-btn" onclick="showSection('import', this)">数据导入</button>
+      <button class="nav-btn" onclick="showSection('evaluate', this)">训练评测</button>
+      <button class="nav-btn" onclick="showSection('debug', this)">检索调试</button>
+      <button class="nav-btn" onclick="showSection('errors', this)">错例分析</button>
+      <button class="nav-btn" onclick="showSection('cases', this)">案例库</button>
+      <button class="nav-btn" onclick="showSection('submission', this)">提交生成</button>
+      <button class="nav-btn" onclick="showSection('integrations', this)">开源服务</button>
+    </nav>
+
+    <div class="content">
+      <section id="section-overview" class="section active">
+        <div class="grid-4" id="fileMetrics"></div>
+        <div class="grid-4" id="scoreMetrics"></div>
+        <div class="grid-2">
+          <div class="panel">
+            <h2>当前状态</h2>
+            <div id="overviewStatus" class="muted">加载中...</div>
+          </div>
+          <div class="panel">
+            <h2>推荐流程</h2>
+            <div class="trace">1. 在“数据导入”导入竞赛数据。<br>2. 在“训练评测”跑 300 条训练集，看 Recall 和 MRR。<br>3. 在“错例分析”查看失败原因。<br>4. 在“提交生成”输出 retrieval_submission.jsonl。</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="section-import" class="section">
+        <div class="panel">
+          <h2>竞赛数据导入</h2>
+          <div class="grid-2">
+            <div>
+              <label>竞赛配套数据目录</label>
+              <input id="dataDir" value="/Users/yk/Desktop/insurance-compliance-rag/测试集/配套数据">
+            </div>
+            <div>
+              <label>导入选项</label>
+              <select id="resetImport">
+                <option value="true" selected>重建案例库后导入</option>
+                <option value="false">追加或覆盖同 ID 案例</option>
+              </select>
+            </div>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <button onclick="importCompetition()">一键导入 500 案例</button>
+            <button class="plain" onclick="loadOverview()">检查目录</button>
+          </div>
+        </div>
+        <pre id="importLog">等待导入...</pre>
+      </section>
+
+      <section id="section-evaluate" class="section">
+        <div class="panel">
+          <h2>训练/验证评测</h2>
+          <div class="grid-3">
+            <div>
+              <label>Top K</label>
+              <input id="evalTopK" value="5">
+            </div>
+            <div>
+              <label>数据集</label>
+              <select id="evalDataset">
+                <option value="train">训练集 300</option>
+                <option value="train_cv">训练集无泄漏 CV</option>
+                <option value="validation">验证集 200</option>
+                <option value="all">全量 500</option>
+              </select>
+            </div>
+            <div>
+              <label>评测数量，0 表示全部</label>
+              <input id="evalLimit" value="0">
+            </div>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <div>
+              <label>操作</label>
+              <button onclick="runEvaluation()">开始评测</button>
+            </div>
+          </div>
+        </div>
+        <div class="grid-4" id="evaluationMetrics"></div>
+        <div class="panel">
+          <h2>错例预览</h2>
+          <div id="evaluationErrors" class="empty">暂无评测结果。</div>
+        </div>
+      </section>
+
+      <section id="section-debug" class="section">
+        <div class="split">
+          <div class="panel">
+            <h2>检索调试</h2>
+            <label>营销话术或宣传文案</label>
+            <textarea id="debugQuery">这款产品是银行和保险公司联合推出的专属储蓄计划，白纸黑字写得很清楚，保本保息。</textarea>
+            <div class="grid-2">
+              <div>
+                <label>Top K</label>
+                <input id="debugTopK" value="5">
+              </div>
+              <div>
+                <label>操作</label>
+                <button onclick="debugSearch()">检索</button>
+              </div>
+            </div>
+          </div>
+          <div id="debugResult" class="panel">
+            <h2>检索结果</h2>
+            <div class="empty">输入话术后开始检索。</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="section-errors" class="section">
+        <div class="panel">
+          <h2>错例分析</h2>
+          <div class="muted">这里展示最近一次评测的 Top 错例，重点看“未召回”“排序靠后”“风险类型偏离”。</div>
+        </div>
+        <div id="errorList" class="empty">暂无错例。请先运行评测。</div>
+      </section>
+
+      <section id="section-cases" class="section">
+        <div class="panel">
+          <h2>案例库</h2>
+          <div class="grid-3">
+            <div>
+              <label>风险标签筛选</label>
+              <input id="caseRiskFilter" placeholder="如：合同外利益">
+            </div>
+            <div>
+              <label>关键词</label>
+              <input id="caseQueryFilter" placeholder="案例编号、机构或正文关键词">
+            </div>
+            <div>
+              <label>操作</label>
+              <button onclick="loadCases()">查询案例</button>
+            </div>
+          </div>
+        </div>
+        <div id="caseList" class="empty">暂无案例。</div>
+      </section>
+
+      <section id="section-submission" class="section">
+        <div class="panel">
+          <h2>提交文件生成</h2>
+          <div class="grid-3">
+            <div>
+              <label>输出路径</label>
+              <input id="submissionPath" value="/Users/yk/Desktop/insurance-compliance-rag/outputs/retrieval_submission.jsonl">
+            </div>
+            <div>
+              <label>每题返回案例数</label>
+              <input id="submissionTopK" value="3">
+            </div>
+            <div>
+              <label>操作</label>
+              <button onclick="generateSubmission()">生成提交文件</button>
+            </div>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <button class="plain" onclick="downloadSubmission()">下载当前提交文件</button>
+          </div>
+        </div>
+        <div id="submissionResult" class="empty">尚未生成提交文件。</div>
+      </section>
+
+      <section id="section-integrations" class="section">
+        <div class="panel">
+          <h2>开源服务状态</h2>
+          <div class="muted">这些服务作为召回、图谱和工作流能力的增强展示；竞赛离线提交仍以本地生成的 JSONL 为准。</div>
+        </div>
+        <div id="integrationList" class="empty">加载中...</div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    let latestEvaluation = null;
+    let latestOverview = null;
+
+    async function request(url, options = {}) {
+      const res = await fetch(url, options);
+      const contentType = res.headers.get('content-type') || '';
+      const data = contentType.includes('application/json') ? await res.json() : await res.text();
+      if (!res.ok) throw new Error(data.detail || data || '请求失败');
+      return data;
+    }
+
+    function post(url, body) {
+      return request(url, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(body)
+      });
+    }
+
+    function showSection(name, btn) {
+      for (const section of document.querySelectorAll('.section')) section.classList.remove('active');
+      document.getElementById(`section-${name}`).classList.add('active');
+      for (const item of document.querySelectorAll('.nav-btn')) item.classList.remove('active');
+      if (btn) btn.classList.add('active');
+      if (name === 'cases') loadCases();
+      if (name === 'integrations') loadIntegrations();
+      if (name === 'errors') renderErrorList();
+    }
+
+    async function refreshAll() {
+      await loadOverview();
+      await loadIntegrations(false);
+    }
+
+    async function loadOverview() {
+      const dataDir = document.getElementById('dataDir')?.value || '/Users/yk/Desktop/insurance-compliance-rag/测试集/配套数据';
+      const data = await request(`/api/competition/overview?data_dir=${encodeURIComponent(dataDir)}`);
+      latestOverview = data;
+      renderOverview(data);
+      if (data.latest_evaluation) {
+        latestEvaluation = data.latest_evaluation;
+        renderEvaluation(data.latest_evaluation);
+      }
+      return data;
+    }
+
+    function renderOverview(data) {
+      const files = data.files || {};
+      document.getElementById('fileMetrics').innerHTML = [
+        metric('金选案例', files.gold_cases, 'gold_extraction_cases.jsonl'),
+        metric('训练查询', files.train_queries, 'retrieval_train_queries.jsonl'),
+        metric('测试问题', files.test_questions, 'test_questions.jsonl'),
+        metric('风险标签', files.risk_types, 'risk_type_dictionary.csv'),
+      ].join('');
+      const evalData = data.latest_evaluation;
+      document.getElementById('scoreMetrics').innerHTML = evalData ? [
+        metric('Recall@1', percent(evalData.metrics.recall_at_1), `${evalData.dataset || 'train'} Top1 命中`),
+        metric('Recall@5', percent(evalData.metrics.recall_at_5), `${evalData.dataset || 'train'} Top5 命中`),
+        metric('NDCG@5', evalData.metrics.ndcg_at_5 ?? '-', '综合相关性和排序'),
+        metric('Risk F1', percent(evalData.metrics.risk_f1 ?? evalData.metrics.risk_type_accuracy), '风险类型精确率与召回综合'),
+      ].join('') : [
+        metric('Recall@1', '-', '尚未评测'),
+        metric('Recall@5', '-', '尚未评测'),
+        metric('NDCG@5', '-', '尚未评测'),
+        metric('Risk F1', '-', '尚未评测'),
+      ].join('');
+      const imported = data.imported || {};
+      const submission = data.latest_submission || {};
+      document.getElementById('overviewStatus').innerHTML = `
+        <div class="trace">
+          数据目录：${escapeHtml(data.data_dir)}<br>
+          已导入案例：${escapeHtml(imported.cases ?? 0)}；证据片段：${escapeHtml(imported.chunks ?? 0)}；知识关系：${escapeHtml(imported.graph_edges ?? 0)}<br>
+          原始 PDF：${escapeHtml(files.raw_pdfs ?? 0)}；测试答案：${escapeHtml(files.test_labels ?? 0)}<br>
+          提交文件：${submission.exists ? '<span class="status ok">已生成</span>' : '<span class="status caution">未生成</span>'}
+          <span class="muted">${escapeHtml(submission.path || '')}，${escapeHtml(submission.lines || 0)} 行</span>
+        </div>
+      `;
+    }
+
+    function metric(label, value, note) {
+      return `<div class="metric"><strong>${escapeHtml(value)}</strong><span>${escapeHtml(label)}</span><div class="muted">${escapeHtml(note || '')}</div></div>`;
+    }
+
+    function percent(value) {
+      if (value === undefined || value === null || value === '-') return '-';
+      return `${Math.round(Number(value) * 1000) / 10}%`;
+    }
+
+    async function importCompetition() {
+      const body = {
+        data_dir: document.getElementById('dataDir').value,
+        reset: document.getElementById('resetImport').value === 'true'
+      };
+      document.getElementById('importLog').textContent = '正在导入竞赛案例...';
+      const data = await post('/api/competition/import', body);
+      document.getElementById('importLog').textContent = JSON.stringify(data, null, 2);
+      await loadOverview();
+      await loadCases();
+    }
+
+    async function runEvaluation() {
+      const dataset = document.getElementById('evalDataset').value || 'train';
+      document.getElementById('evaluationErrors').innerHTML = `<div class="empty">正在评测 ${escapeHtml(dataset)}...</div>`;
+      const data = await post('/api/competition/evaluate', {
+        data_dir: document.getElementById('dataDir').value,
+        top_k: Number(document.getElementById('evalTopK').value || 5),
+        limit: Number(document.getElementById('evalLimit').value || 0),
+        dataset
+      });
+      latestEvaluation = data;
+      renderEvaluation(data);
+      await loadOverview();
+    }
+
+    function renderEvaluation(data) {
+      const m = data.metrics || {};
+      document.getElementById('evaluationMetrics').innerHTML = [
+        metric('数据集', data.dataset || '-', `${m.total || 0} 条样本`),
+        metric('Recall@1', percent(m.recall_at_1), 'Top1 命中相关案例'),
+        metric('Recall@3', percent(m.recall_at_3), 'Top3 命中相关案例'),
+        metric('Recall@5', percent(m.recall_at_5), 'Top5 命中相关案例'),
+        metric('Recall@10', percent(m.recall_at_10), 'Top10 命中相关案例'),
+        metric('Strong R@1', percent(m.strong_recall_at_1), 'Top1 命中 strong 案例'),
+        metric('Strong R@5', percent(m.strong_recall_at_5), 'Top5 命中 strong 案例'),
+        metric('Weighted R@5', percent(m.weighted_recall_at_5), '按 strong/medium 加权召回'),
+        metric('MRR', m.mrr ?? '-', `错例 ${data.error_count || 0} 条`),
+        metric('NDCG@5', m.ndcg_at_5 ?? '-', '相关性加权排序质量'),
+        metric('NDCG@10', m.ndcg_at_10 ?? '-', 'Top10 排序质量'),
+        metric('Risk Precision', percent(m.risk_precision), '预测风险中有多少是对的'),
+        metric('Risk Recall', percent(m.risk_recall), '标准风险覆盖程度'),
+        metric('Risk F1', percent(m.risk_f1), '风险分类综合指标'),
+        metric('Risk Exact', percent(m.risk_exact_match), '风险集合完全一致'),
+        metric('Joint@5', percent(m.joint_at_5), 'Top5 案例命中且风险命中'),
+        metric('Top1 Strong', percent(m.top1_strong_accuracy), 'Top1 命中 strong 案例'),
+      ].join('');
+      document.getElementById('evaluationErrors').innerHTML = errorTable((data.errors || []).slice(0, 12));
+      renderErrorList();
+    }
+
+    function errorTable(errors) {
+      if (!errors.length) return '<div class="empty">暂无错例，或者尚未运行评测。</div>';
+      return `
+        <table>
+          <thead><tr><th>Query</th><th>标准</th><th>预测</th><th>命中</th><th>诊断</th></tr></thead>
+          <tbody>
+            ${errors.map(e => `
+              <tr>
+                <td><strong>${escapeHtml(e.query_id)}</strong><div class="muted">${escapeHtml(e.query_text)}</div></td>
+                <td>${escapeHtml(e.expected_risk_type || '-')}<div class="muted">${escapeHtml((e.gold_cases || []).join('、'))}</div></td>
+                <td>${escapeHtml(e.predicted_risk_type || '-')}<div class="muted">${escapeHtml((e.top_cases || []).slice(0, 3).map(c => c.case_id).join('、'))}</div></td>
+                <td>${e.hit_rank ? `<span class="status caution">第 ${escapeHtml(e.hit_rank)} 位</span>` : '<span class="status bad">未命中</span>'}</td>
+                <td>${escapeHtml(e.diagnosis || '')}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderErrorList() {
+      const target = document.getElementById('errorList');
+      if (!target) return;
+      const errors = (latestEvaluation && latestEvaluation.errors) || [];
+      if (!errors.length) {
+        target.innerHTML = '<div class="empty">暂无错例。请先运行训练集评测。</div>';
+        return;
+      }
+      target.innerHTML = errors.map(e => `
+        <article class="item">
+          <div class="item-header">
+            <div>
+              <h3>${escapeHtml(e.query_id)} ｜ ${escapeHtml(e.expected_risk_type || '-')}</h3>
+              <div class="muted">${escapeHtml(e.query_text || '')}</div>
+            </div>
+            ${e.hit_rank ? `<span class="status caution">命中第 ${escapeHtml(e.hit_rank)} 位</span>` : '<span class="status bad">Top10 未命中</span>'}
+          </div>
+          <div class="trace">标准案例：${escapeHtml((e.gold_cases || []).join('、'))}<br>预测风险：${escapeHtml(e.predicted_risk_type || '-')}<br>诊断：${escapeHtml(e.diagnosis || '')}</div>
+          ${(e.top_cases || []).slice(0, 5).map(c => `
+            <div class="trace">
+              <strong>${escapeHtml(c.case_id)}</strong>
+              <span class="muted">分数 ${escapeHtml(c.score)}</span>
+              <div>${tagHtml(c.risk_tags || [])}</div>
+              <div>${escapeHtml(c.reason || '')}</div>
+            </div>
+          `).join('')}
+        </article>
+      `).join('');
+    }
+
+    async function debugSearch() {
+      const data = await post('/api/competition/search', {
+        data_dir: document.getElementById('dataDir').value,
+        query_text: document.getElementById('debugQuery').value,
+        top_k: Number(document.getElementById('debugTopK').value || 5)
+      });
+      document.getElementById('debugResult').innerHTML = searchResultHtml(data);
+    }
+
+    function searchResultHtml(data) {
+      return `
+        <h2>检索结果</h2>
+        <div class="row">${(data.risk_types || []).map(r => `<span class="status info">${escapeHtml(r)}</span>`).join('')}</div>
+        <div class="trace">整改建议：${escapeHtml(data.suggestion || '')}</div>
+        ${(data.route_trace || []).map(t => `<div class="trace"><strong>${escapeHtml(t.component)}</strong><br>${escapeHtml(t.action)}</div>`).join('')}
+        ${(data.matches || []).map((m, idx) => caseMatchHtml(m, idx + 1)).join('') || '<div class="empty">未检索到案例。</div>'}
+      `;
+    }
+
+    function caseMatchHtml(m, rank) {
+      return `
+        <article class="item">
+          <div class="item-header">
+            <div>
+              <h3>#${rank} ${escapeHtml(m.external_id)} ｜ ${escapeHtml(m.title || '')}</h3>
+              <div class="muted">综合分 ${escapeHtml(m.score)}；基础 ${escapeHtml(m.base_score ?? '-')}；标签增强 ${escapeHtml(m.tag_boost ?? '-')}；短语增强 ${escapeHtml(m.phrase_boost ?? '-')}</div>
+            </div>
+            <span class="status ${rank === 1 ? 'ok' : 'info'}">Rank ${rank}</span>
+          </div>
+          <div>${tagHtml(m.tags || [])}</div>
+          <div class="trace">${escapeHtml(m.reason || '')}</div>
+          <div class="muted">处罚：${escapeHtml(m.penalty_action || '-')}；文号：${escapeHtml(m.law_basis || '-')}</div>
+          ${(m.evidence || []).slice(0, 1).map(e => `<div class="trace"><strong>${escapeHtml(e.evidence_hint || '')}</strong><br>${escapeHtml(e.text || '')}</div>`).join('')}
+        </article>
+      `;
+    }
+
+    async function loadCases() {
+      const params = new URLSearchParams({
+        limit: '80',
+        risk_tag: document.getElementById('caseRiskFilter')?.value || '',
+        query: document.getElementById('caseQueryFilter')?.value || ''
+      });
+      const data = await request(`/api/competition/cases?${params.toString()}`);
+      document.getElementById('caseList').innerHTML = caseListHtml(data.items || []);
+    }
+
+    function caseListHtml(items) {
+      if (!items.length) return '<div class="empty">暂无案例。请先导入竞赛数据。</div>';
+      return items.map(c => `
+        <article class="item">
+          <div class="item-header">
+            <div>
+              <h3>${escapeHtml(c.external_id)} ｜ ${escapeHtml(c.title || '')}</h3>
+              <div class="muted">${escapeHtml(c.organization || '')} ｜ ${escapeHtml(c.regulator || '')} ｜ 原始文件 ${escapeHtml(c.source_file || '-')}</div>
+            </div>
+            <button class="plain" onclick="debugCase('${escapeAttr(c.external_id)}')">用作检索</button>
+          </div>
+          <div>${tagHtml((c.tags || '').split(/[、,，;；]/).filter(Boolean))}</div>
+          <div class="muted">处罚：${escapeHtml(c.penalty_action || '-')}</div>
+        </article>
+      `).join('');
+    }
+
+    async function debugCase(caseId) {
+      showSection('debug', document.querySelector('.nav-btn:nth-child(4)'));
+      document.getElementById('debugQuery').value = `请检索与案例 ${caseId} 风险类型相近的保险营销违规话术。`;
+      await debugSearch();
+    }
+
+    async function generateSubmission() {
+      document.getElementById('submissionResult').innerHTML = '<div class="empty">正在生成提交文件...</div>';
+      const data = await post('/api/competition/submission/generate', {
+        data_dir: document.getElementById('dataDir').value,
+        output_path: document.getElementById('submissionPath').value,
+        top_k: Number(document.getElementById('submissionTopK').value || 3)
+      });
+      document.getElementById('submissionResult').innerHTML = submissionHtml(data);
+      await loadOverview();
+    }
+
+    function submissionHtml(data) {
+      const valid = data.valid || {};
+      return `
+        <article class="item">
+          <div class="item-header">
+            <div>
+              <h3>生成完成</h3>
+              <div class="muted">${escapeHtml(data.output_path || '')}</div>
+            </div>
+            ${valid.ok ? '<span class="status ok">格式校验通过</span>' : '<span class="status bad">格式有问题</span>'}
+          </div>
+          <div class="grid-3">
+            ${metric('题目数', data.question_count, '')}
+            ${metric('输出行数', data.line_count, '')}
+            ${metric('问题数', valid.issue_count || 0, '')}
+          </div>
+          <div class="trace">${escapeHtml((valid.issues || []).join('\\n') || '无格式问题。')}</div>
+          <h3>预览</h3>
+          <pre>${escapeHtml(JSON.stringify(data.preview || [], null, 2))}</pre>
+        </article>
+      `;
+    }
+
+    function downloadSubmission() {
+      const path = document.getElementById('submissionPath').value;
+      window.open(`/api/competition/submission/download?path=${encodeURIComponent(path)}`, '_blank');
+    }
+
+    async function loadIntegrations(showError = true) {
+      try {
+        const data = await request('/api/integrations/status');
+        const items = data.components || [];
+        document.getElementById('integrationList').innerHTML = items.map(c => `
+          <article class="item">
+            <div class="item-header">
+              <div>
+                <h3>${escapeHtml(c.name)}</h3>
+                <div class="muted">${escapeHtml(c.head || '')}</div>
+              </div>
+              ${c.service_ready ? '<span class="status ok">服务在线</span>' : (c.source_ready ? '<span class="status caution">源码就绪</span>' : '<span class="status bad">未就绪</span>')}
+            </div>
+            <div class="muted">${escapeHtml(c.service_detail || '')}</div>
+          </article>
+        `).join('');
+      } catch (err) {
+        if (showError) document.getElementById('integrationList').innerHTML = `<div class="empty">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    async function quickRun() {
+      await importCompetition();
+      document.getElementById('evalLimit').value = '0';
+      showSection('evaluate', document.querySelector('.nav-btn:nth-child(3)'));
+      await runEvaluation();
+    }
+
+    function tagHtml(tags) {
+      return (tags || []).filter(Boolean).map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join('');
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    function escapeAttr(value) {
+      return escapeHtml(value).replace(/`/g, '&#96;');
+    }
+
+    refreshAll().catch(err => {
+      document.getElementById('overviewStatus').innerHTML = `<div class="empty">${escapeHtml(err.message)}</div>`;
+    });
+  </script>
+</body>
+</html>

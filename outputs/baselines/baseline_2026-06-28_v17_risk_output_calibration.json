@@ -1,0 +1,75 @@
+{
+  "version": "v17_risk_output_calibration",
+  "created_at": "2026-06-28",
+  "data_dir": "/Users/yk/Desktop/insurance-compliance-rag/测试集/配套数据",
+  "evaluation_policy": {
+    "tuning_dataset": "retrieval_train_queries.jsonl 300条",
+    "primary_train_metrics": ["train_case_holdout", "train_kfold"],
+    "test_dataset_policy": "test_gold_labels.jsonl 仅用于冻结版本后的聚合评估，不输出逐题答案、错误样本或召回明细",
+    "leakage_controls": {
+      "COMPETITION_USE_VALIDATION_LABELS": false,
+      "ENABLE_TRAIN_PROFILE_INDEX": false,
+      "ENABLE_LABELED_CASE_NEIGHBOR": false,
+      "ENABLE_LABELED_RISK_PRIOR": false,
+      "ENABLE_LABELED_RISK_CLASSIFIER": true
+    }
+  },
+  "retrieval_config": {
+    "embedding_provider": "remote_bge_m3",
+    "embedding_model": "bge-m3:latest",
+    "query_expansion_retrieval": true,
+    "fact_unit_index": true,
+    "fact_unit_max_per_case": 3,
+    "score_fact_unit_source_boost": 0.005,
+    "risk_output_max": 3,
+    "specific_evidence_rerank": "implemented_but_default_off",
+    "score_specific_evidence_max": 0.0
+  },
+  "metrics": {
+    "train_case_holdout": {
+      "total": 300,
+      "recall_at_1": 0.1167,
+      "recall_at_3": 0.3033,
+      "recall_at_5": 0.38,
+      "recall_at_10": 0.4667,
+      "ndcg_at_5": 0.2363,
+      "mrr": 0.2296,
+      "risk_precision": 0.4976,
+      "risk_recall": 0.8641,
+      "risk_f1": 0.5956,
+      "joint_at_5": 0.3667
+    },
+    "train_kfold": {
+      "total": 300,
+      "recall_at_1": 0.1167,
+      "recall_at_3": 0.3067,
+      "recall_at_5": 0.3833,
+      "recall_at_10": 0.4567,
+      "ndcg_at_5": 0.2387,
+      "mrr": 0.2301,
+      "risk_precision": 0.5093,
+      "risk_recall": 0.8695,
+      "risk_f1": 0.6065,
+      "joint_at_5": 0.3667
+    },
+    "sealed_test_aggregate": {
+      "total": 200,
+      "recall_at_1": 0.0,
+      "recall_at_3": 0.0,
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.01,
+      "mrr": 0.0013,
+      "risk_precision": 0.5032,
+      "risk_recall": 0.8817,
+      "risk_f1": 0.61,
+      "joint_at_10": 0.01
+    }
+  },
+  "comparison_to_v16_train_kfold": {
+    "case_recall_at_5": "+0.0000",
+    "risk_precision": "+0.0755",
+    "risk_recall": "-0.0404",
+    "risk_f1": "+0.0519",
+    "joint_at_5": "-0.0033"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "version": "v12_tag_boost_balance",
+  "created_at": "2026-06-27",
+  "purpose": "在v11多证据二阶段重排基础上，将风险标签命中加权从硬编码改为可配置，并把默认值调为更均衡的0.11/0.32，降低泛化大标签对排序的干扰。",
+  "config": {
+    "COMPETITION_TRAIN_PROFILE_INDEX": "0",
+    "COMPETITION_LABELED_CASE_NEIGHBOR": "0",
+    "COMPETITION_LABELED_RISK_PRIOR": "0",
+    "COMPETITION_LABELED_RISK_CLASSIFIER": "1",
+    "COMPETITION_REMOTE_EMBEDDING": "1",
+    "COMPETITION_REMOTE_EMBEDDING_MODEL": "bge-m3:latest",
+    "COMPETITION_SCORE_TAG_BOOST_UNIT": "0.11",
+    "COMPETITION_SCORE_TAG_BOOST_MAX": "0.32",
+    "COMPETITION_SCORE_EVIDENCE_DIVERSITY_MAX": "0.09",
+    "COMPETITION_SCORE_FACT_PROFILE_SOURCE_BOOST": "0.0",
+    "COMPETITION_FACT_SCENARIO_TEMPLATES": "0",
+    "COMPETITION_RERANK_CANDIDATE_MULTIPLIER": "4",
+    "COMPETITION_RERANK_CANDIDATE_MIN": "20"
+  },
+  "index": {
+    "rows": 2083,
+    "embedding_provider": "remote_bge_m3"
+  },
+  "metrics": {
+    "train_case_holdout": {
+      "recall_at_1": 0.1133,
+      "recall_at_3": 0.2267,
+      "recall_at_5": 0.3233,
+      "recall_at_10": 0.4367,
+      "mrr": 0.2014,
+      "ndcg_at_5": 0.2004,
+      "risk_f1": 0.5474,
+      "joint_at_5": 0.31
+    },
+    "public_validation_observe_only": {
+      "recall_at_1": 0.0,
+      "recall_at_3": 0.0,
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.005,
+      "mrr": 0.0006,
+      "ndcg_at_5": 0.0,
+      "risk_f1": 0.5616,
+      "joint_at_5": 0.0
+    }
+  },
+  "comparison": {
+    "to_v11": {
+      "recall_at_1": "+0.0033",
+      "recall_at_5": "+0.0033",
+      "recall_at_10": "+0.0000",
+      "mrr": "+0.0033",
+      "joint_at_5": "+0.0033"
+    },
+    "to_v8": {
+      "recall_at_5": "+0.0533",
+      "recall_at_10": "+0.0767",
+      "mrr": "+0.0171",
+      "joint_at_5": "+0.0467"
+    }
+  },
+  "notes": [
+    "候选池扩大到80/60会轻微伤害指标，默认保持v11的Top40左右候选池。",
+    "标签加权过高会让泛化大案例上浮；0.11/0.32在Top5、Top10、MRR之间最均衡。",
+    "没有启用训练query-case记忆，没有使用公开验证答案监督，没有下载本地大模型。"
+  ]
+}

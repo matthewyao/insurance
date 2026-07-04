@@ -1,0 +1,120 @@
+{
+  "version": "v24_keyword_structured_ensemble",
+  "created_at": "2026-06-28",
+  "data_dir": "/Users/yk/Desktop/insurance-compliance-rag/测试集/配套数据",
+  "evaluation_policy": {
+    "tuning_dataset": "retrieval_train_queries.jsonl 300条",
+    "primary_generalization_metric": "stable_fold_oof_metrics",
+    "test_dataset_policy": "test_gold_labels.jsonl 仅用于冻结版本后的聚合评估，不输出逐题答案、错误样本或召回明细",
+    "leakage_controls": {
+      "COMPETITION_USE_VALIDATION_LABELS": false,
+      "ENABLE_TRAIN_PROFILE_INDEX": false,
+      "ENABLE_LABELED_CASE_NEIGHBOR": false,
+      "ENABLE_LABELED_RISK_PRIOR": false,
+      "ENABLE_LABELED_RISK_CLASSIFIER": true,
+      "COMPETITION_TRAINED_RERANKER": true
+    }
+  },
+  "fixes": {
+    "stable_oof_fold_assignment": "将训练脚本中的 Python hash() 分折改为 SHA256 稳定分折，避免不同进程 OOF 指标随机抖动。",
+    "keyword_expansion": [
+      "补充贬低竞品/不当比较表达：诋毁同业、小公司、赔不出来、拒赔、便宜没好货、买亏、报价/比价等。",
+      "补充培训材料表达：新人培训、各位同事、基本话术、不要说保险、资料发到群、客户问、低档/中档红利等。",
+      "补充合同外利益/赠送/回扣表达：电饭煲、蓝牙耳机、保温杯、茶具、集分宝、抵扣券、代金券、微信转、个人贴钱、特殊渠道、贴费、变相降费等。"
+    ],
+    "risk_equivalence": "新增贬低竞品/不当比较/销售误导的等价扩展，增强同类事实召回。"
+  },
+  "retrieval_config": {
+    "embedding_provider": "remote_bge_m3",
+    "embedding_model": "bge-m3:latest",
+    "query_expansion_retrieval": true,
+    "fact_unit_index": true,
+    "fact_unit_max_per_case": 3,
+    "search_top_k_max": 100,
+    "risk_output_max": 3,
+    "trained_reranker": true,
+    "trained_reranker_path": "outputs/reranker/fact_reranker_v24_keyword_structured_ensemble_top100.json",
+    "trained_reranker_model": "pointwise_pairwise_linear_ensemble",
+    "trained_reranker_candidate_top_k": 100,
+    "feature_count": 88,
+    "pairwise_blend": 0.3,
+    "training_rows": 30000,
+    "positive_rows": 327,
+    "pairwise_rows": 15696
+  },
+  "metrics": {
+    "reranker_oof": {
+      "base": {
+        "total": 300,
+        "recall_at_1": 0.1133,
+        "recall_at_3": 0.31,
+        "recall_at_5": 0.39,
+        "recall_at_10": 0.4767,
+        "mrr": 0.2514
+      },
+      "model": {
+        "total": 300,
+        "recall_at_1": 0.1233,
+        "recall_at_3": 0.3633,
+        "recall_at_5": 0.4533,
+        "recall_at_10": 0.5767,
+        "mrr": 0.2809
+      },
+      "best_blend": 0.3,
+      "delta_vs_base": {
+        "recall_at_1": 0.01,
+        "recall_at_3": 0.0533,
+        "recall_at_5": 0.0633,
+        "recall_at_10": 0.1,
+        "mrr": 0.0295
+      },
+      "delta_vs_v23_stable": {
+        "recall_at_1": -0.01,
+        "recall_at_3": 0.0333,
+        "recall_at_5": 0.03,
+        "recall_at_10": 0.02,
+        "mrr": 0.0045
+      }
+    },
+    "train_kfold_runtime": {
+      "total": 300,
+      "recall_at_1": 0.1433,
+      "recall_at_3": 0.3833,
+      "recall_at_5": 0.4667,
+      "recall_at_10": 0.5833,
+      "ndcg_at_5": 0.293,
+      "mrr": 0.2848,
+      "risk_precision": 0.5107,
+      "risk_recall": 0.886,
+      "risk_f1": 0.6112,
+      "joint_at_5": 0.4467,
+      "joint_at_10": 0.5633
+    },
+    "sealed_test_aggregate": {
+      "total": 200,
+      "recall_at_1": 0.0,
+      "recall_at_3": 0.005,
+      "recall_at_5": 0.005,
+      "recall_at_10": 0.01,
+      "strong_recall_at_10": 0.005,
+      "weighted_recall_at_5": 0.0017,
+      "weighted_recall_at_10": 0.0067,
+      "ndcg_at_5": 0.001,
+      "ndcg_at_10": 0.0024,
+      "mrr": 0.0022,
+      "risk_precision": 0.4945,
+      "risk_recall": 0.8856,
+      "risk_f1": 0.6068,
+      "joint_at_5": 0.005,
+      "joint_at_10": 0.01
+    }
+  },
+  "diagnosis": {
+    "conclusion": "v24 是当前稳定 OOF 口径下最强版本；同义风险和结构化关键词增强明显提升 Recall@3/5/10。封存测试聚合只有小幅改善，说明最终瓶颈仍是跨分布 case_id 泛化。",
+    "next_focus": [
+      "继续只在训练集 OOF 上做分风险类型诊断，不使用封存测试逐题明细",
+      "针对 Top100 未覆盖的类别构建更强案例侧结构化索引",
+      "尝试非线性轻量模型或风险类型分组 reranker，但必须以稳定 OOF 作为选择依据"
+    ]
+  }
+}

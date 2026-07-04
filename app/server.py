@@ -1,0 +1,432 @@
+from __future__ import annotations
+
+import json
+import random
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse, Response
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+from .config import OUTPUT_DIR, RAW_DATA_DIR, STATIC_DIR, TOP_K, ensure_dirs
+from .composite import audit_with_composite_engine
+from .competition import (
+    DEFAULT_COMPETITION_DIR,
+    DEFAULT_SUBMISSION_PATH,
+    competition_overview,
+    competition_search,
+    evaluate_training_set,
+    generate_submission,
+    import_competition_data,
+    list_competition_cases,
+)
+from .db import init_db, reset_db, rows_to_dicts, connect
+from .ingest import import_path
+from .open_source import component_status, export_case_docs
+from .retrieval import search_cases, stats
+from .text import split_tags
+from .workflow import audit_text
+
+
+class ImportRequest(BaseModel):
+    path: str = Field(default=str(RAW_DATA_DIR), description="CSV/JSONL/JSON/TXT 文件或目录路径")
+    reset: bool = False
+
+
+class SearchRequest(BaseModel):
+    query: str
+    top_k: int = TOP_K
+    filters: dict = Field(default_factory=dict)
+
+
+class AuditRequest(BaseModel):
+    text: str
+    top_k: int = TOP_K
+    filters: dict = Field(default_factory=dict)
+    engine: str = Field(default="composite", description="composite/local/ragflow/dify/kag/graphrag")
+
+
+class ExportDocsRequest(BaseModel):
+    input_path: str = str(RAW_DATA_DIR)
+    output_dir: str = str(OUTPUT_DIR / "case_docs")
+
+
+class CompetitionImportRequest(BaseModel):
+    data_dir: str = str(DEFAULT_COMPETITION_DIR)
+    reset: bool = True
+
+
+class CompetitionEvaluateRequest(BaseModel):
+    data_dir: str = str(DEFAULT_COMPETITION_DIR)
+    top_k: int = 5
+    limit: int = 0
+    dataset: str = "train"
+
+
+class CompetitionSearchRequest(BaseModel):
+    query_text: str
+    data_dir: str = str(DEFAULT_COMPETITION_DIR)
+    top_k: int = 5
+
+
+class CompetitionSubmissionRequest(BaseModel):
+    data_dir: str = str(DEFAULT_COMPETITION_DIR)
+    output_path: str = str(DEFAULT_SUBMISSION_PATH)
+    top_k: int = 3
+
+
+ensure_dirs()
+init_db()
+
+app = FastAPI(title="Insurance Compliance Knowledge RAG", version="0.1.0")
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+@app.get("/")
+def index():
+    return FileResponse(STATIC_DIR / "index.html")
+
+
+@app.get("/favicon.ico")
+def favicon():
+    return Response(status_code=204)
+
+
+@app.get("/api/health")
+def health():
+    return {"ok": True, "service": "insurance-compliance-rag"}
+
+
+@app.get("/api/stats")
+def get_stats():
+    return stats()
+
+
+@app.get("/api/integrations/status")
+def integrations_status():
+    return component_status()
+
+
+@app.get("/api/competition/overview")
+def competition_overview_api(data_dir: str = str(DEFAULT_COMPETITION_DIR)):
+    return competition_overview(data_dir)
+
+
+@app.post("/api/competition/import")
+def competition_import_api(request: CompetitionImportRequest):
+    try:
+        return import_competition_data(request.data_dir, reset=request.reset)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@app.post("/api/competition/evaluate")
+def competition_evaluate_api(request: CompetitionEvaluateRequest):
+    return evaluate_training_set(request.data_dir, top_k=request.top_k, limit=request.limit, dataset=request.dataset)
+
+
+@app.post("/api/competition/search")
+def competition_search_api(request: CompetitionSearchRequest):
+    if not request.query_text.strip():
+        raise HTTPException(status_code=400, detail="query_text 不能为空")
+    return competition_search(request.query_text, top_k=request.top_k, data_dir=request.data_dir)
+
+
+@app.get("/api/competition/cases")
+def competition_cases_api(limit: int = 50, risk_tag: str = "", query: str = ""):
+    return list_competition_cases(limit=limit, risk_tag=risk_tag, query=query)
+
+
+@app.post("/api/competition/submission/generate")
+def competition_submission_api(request: CompetitionSubmissionRequest):
+    return generate_submission(request.data_dir, request.output_path, top_k=request.top_k)
+
+
+@app.get("/api/competition/submission/download")
+def competition_submission_download(path: str = str(DEFAULT_SUBMISSION_PATH)):
+    output = Path(path).expanduser()
+    if not output.is_absolute():
+        output = Path.cwd() / output
+    if not output.exists():
+        raise HTTPException(status_code=404, detail=f"提交文件不存在: {output}")
+    return FileResponse(output, filename=output.name, media_type="application/jsonl")
+
+
+@app.post("/api/import")
+def import_data(request: ImportRequest):
+    path = Path(request.path).expanduser()
+    if not path.is_absolute():
+        path = Path.cwd() / path
+    if not path.exists():
+        raise HTTPException(status_code=404, detail=f"路径不存在: {path}")
+    if request.reset:
+        reset_db()
+    return import_path(path)
+
+
+@app.post("/api/import/sample")
+def import_sample(reset: bool = True):
+    if reset:
+        reset_db()
+    return import_path(RAW_DATA_DIR / "sample_cases.csv")
+
+
+@app.get("/api/samples/audit/random")
+def random_audit_sample(kind: str = "all"):
+    sample_path = RAW_DATA_DIR / "sample_audit_inputs.json"
+    if not sample_path.exists():
+        raise HTTPException(status_code=404, detail=f"样例材料不存在: {sample_path}")
+    samples = json.loads(sample_path.read_text(encoding="utf-8"))
+    if kind != "all":
+        samples = [sample for sample in samples if sample.get("kind") == kind]
+    if not samples:
+        raise HTTPException(status_code=404, detail=f"没有可用样例: {kind}")
+    return random.choice(samples)
+
+
+@app.post("/api/integrations/export-docs")
+def export_docs(request: ExportDocsRequest):
+    input_path = Path(request.input_path).expanduser()
+    output_dir = Path(request.output_dir).expanduser()
+    if not input_path.is_absolute():
+        input_path = Path.cwd() / input_path
+    if not output_dir.is_absolute():
+        output_dir = Path.cwd() / output_dir
+    if not input_path.exists():
+        raise HTTPException(status_code=404, detail=f"路径不存在: {input_path}")
+    return export_case_docs(input_path, output_dir)
+
+
+@app.post("/api/search")
+def search(request: SearchRequest):
+    if not request.query.strip():
+        raise HTTPException(status_code=400, detail="query 不能为空")
+    result = search_cases(request.query, top_k=request.top_k, filters=request.filters)
+    result["route_trace"] = [
+        {
+            "component": "RAGFlow 本地适配",
+            "mode": "local-hybrid",
+            "action": "使用 SQLite FTS 全文检索、TF-IDF 语义召回、风险标签和图谱边融合排序。",
+            "note": "仅做检索时不经过 Dify 工作流；结果中的每个案例会展示召回路径。",
+        },
+        {
+            "component": "GraphRAG/KAG 本地图谱",
+            "mode": "local-graph",
+            "action": "沿风险标签、法规依据、机构、地区、关联案例边解释召回原因。",
+            "note": "OpenSPG Neo4j 中也已写入同一批案例图谱。",
+        },
+    ]
+    return result
+
+
+@app.post("/api/audit")
+def audit(request: AuditRequest):
+    if not request.text.strip():
+        raise HTTPException(status_code=400, detail="text 不能为空")
+    if request.engine == "local":
+        result = audit_text(request.text, top_k=request.top_k, filters=request.filters)
+        result["engine"] = "local"
+        result["route_trace"] = [
+            {
+                "component": "Local",
+                "mode": "local",
+                "action": "使用本地检索、图谱和审查工作流直接完成匹配筛查。",
+                "note": "未经过组合路由。",
+            }
+        ]
+        return result
+    return audit_with_composite_engine(
+        request.text,
+        top_k=request.top_k,
+        filters=request.filters,
+        requested_engine=request.engine,
+    )
+
+
+@app.get("/api/cases")
+def list_cases(limit: int = 20):
+    with connect() as conn:
+        rows = conn.execute(
+            """
+            SELECT id, external_id, title, organization, regulator, region,
+                   decision_date, violation_type, tags, penalty_amount
+            FROM cases
+            ORDER BY id DESC
+            LIMIT ?
+            """,
+            (limit,),
+        ).fetchall()
+    return {"items": rows_to_dicts(rows)}
+
+
+@app.get("/api/cases/{case_ref}")
+def get_case(case_ref: str):
+    with connect() as conn:
+        row = conn.execute(
+            """
+            SELECT *
+            FROM cases
+            WHERE external_id = ? OR id = ?
+            """,
+            (case_ref, int(case_ref) if case_ref.isdigit() else -1),
+        ).fetchone()
+        if row is None:
+            raise HTTPException(status_code=404, detail=f"案例不存在: {case_ref}")
+        case = dict(row)
+        chunks = rows_to_dicts(
+            conn.execute(
+                """
+                SELECT id, chunk_index, text, evidence_hint
+                FROM chunks
+                WHERE case_id = ?
+                ORDER BY chunk_index
+                """,
+                (case["id"],),
+            ).fetchall()
+        )
+        outgoing = rows_to_dicts(
+            conn.execute(
+                """
+                SELECT relation, target_type, target_id, weight, evidence
+                FROM graph_edges
+                WHERE source_type = 'case' AND source_id = ?
+                ORDER BY relation, target_type, target_id
+                """,
+                (str(case["id"]),),
+            ).fetchall()
+        )
+        incoming = rows_to_dicts(
+            conn.execute(
+                """
+                SELECT source_type, source_id, relation, target_type, target_id, weight, evidence
+                FROM graph_edges
+                WHERE target_type = 'external_case' AND target_id = ?
+                ORDER BY relation, source_id
+                LIMIT 50
+                """,
+                (case["external_id"],),
+            ).fetchall()
+        )
+    case["tags"] = split_tags(case.get("tags", ""))
+    case["related_case_ids"] = split_tags(case.get("related_case_ids", ""))
+    return {"case": case, "chunks": chunks, "outgoing_edges": outgoing, "incoming_edges": incoming}
+
+
+@app.get("/api/graph")
+def graph(limit_cases: int = 80, case_ref: str = ""):
+    limit_cases = max(10, min(limit_cases, 120))
+    with connect() as conn:
+        if case_ref:
+            root = conn.execute(
+                "SELECT id, external_id, title, violation_type, tags, region, organization, law_basis FROM cases WHERE external_id = ? OR id = ?",
+                (case_ref, int(case_ref) if case_ref.isdigit() else -1),
+            ).fetchone()
+            if root is None:
+                raise HTTPException(status_code=404, detail=f"案例不存在: {case_ref}")
+            case_ids = {int(root["id"])}
+            for edge in conn.execute(
+                "SELECT target_type, target_id FROM graph_edges WHERE source_type = 'case' AND source_id = ?",
+                (str(root["id"]),),
+            ):
+                if edge["target_type"] == "external_case":
+                    related = conn.execute("SELECT id FROM cases WHERE external_id = ?", (edge["target_id"],)).fetchone()
+                    if related:
+                        case_ids.add(int(related["id"]))
+            for edge in conn.execute(
+                "SELECT source_id FROM graph_edges WHERE target_type = 'external_case' AND target_id = ?",
+                (root["external_id"],),
+            ):
+                case_ids.add(int(edge["source_id"]))
+            placeholders = ",".join("?" for _ in case_ids)
+            cases = conn.execute(
+                f"""
+                SELECT id, external_id, title, violation_type, tags, region, organization, law_basis
+                FROM cases
+                WHERE id IN ({placeholders})
+                ORDER BY id
+                """,
+                list(case_ids),
+            ).fetchall()
+        else:
+            cases = conn.execute(
+                """
+                SELECT id, external_id, title, violation_type, tags, region, organization, law_basis
+                FROM cases
+                ORDER BY id DESC
+                LIMIT ?
+                """,
+                (limit_cases,),
+            ).fetchall()
+        return build_graph_payload(conn, cases, root_external_id=case_ref or "")
+
+
+def build_graph_payload(conn, cases, root_external_id: str = "") -> dict:
+    nodes: dict[str, dict] = {}
+    edges: list[dict] = []
+    allowed_case_internal_ids = {str(row["id"]) for row in cases}
+    allowed_case_external_ids = {row["external_id"] for row in cases}
+
+    def add_node(node_id: str, label: str, node_type: str, **extra):
+        if node_id not in nodes:
+            nodes[node_id] = {"id": node_id, "label": label, "type": node_type, **extra}
+
+    def add_edge(source: str, target: str, relation: str, weight: float = 1.0):
+        if source in nodes and target in nodes:
+            edges.append({"source": source, "target": target, "relation": relation, "weight": weight})
+
+    for row in cases:
+        add_node(
+            f"case:{row['external_id']}",
+            row["external_id"],
+            "case",
+            title=row["title"],
+            violation_type=row["violation_type"],
+            root=(row["external_id"] == root_external_id),
+        )
+        for tag in split_tags(row["tags"]):
+            tag_id = f"risk:{tag}"
+            add_node(tag_id, tag, "risk_tag")
+            add_edge(f"case:{row['external_id']}", tag_id, "涉及违规类型", 1.2)
+        for value, node_type, relation in [
+            (row["region"], "region", "发生地区"),
+            (row["organization"], "organization", "处罚对象"),
+            (row["law_basis"], "law", "依据条款"),
+        ]:
+            if value:
+                node_id = f"{node_type}:{value}"
+                add_node(node_id, value, node_type)
+                add_edge(f"case:{row['external_id']}", node_id, relation, 1.0)
+
+    edge_rows = conn.execute(
+        """
+        SELECT source_id, relation, target_type, target_id, weight
+        FROM graph_edges
+        WHERE source_type = 'case'
+          AND source_id IN ({})
+        ORDER BY weight DESC, relation
+        """.format(",".join("?" for _ in allowed_case_internal_ids)),
+        list(allowed_case_internal_ids),
+    ).fetchall() if allowed_case_internal_ids else []
+
+    id_map = {}
+    for row in cases:
+        id_map[str(row["id"])] = row["external_id"]
+    for edge in edge_rows:
+        source_external_id = id_map.get(str(edge["source_id"]))
+        if not source_external_id:
+            continue
+        if edge["target_type"] == "external_case" and edge["target_id"] in allowed_case_external_ids:
+            add_edge(f"case:{source_external_id}", f"case:{edge['target_id']}", edge["relation"], float(edge["weight"] or 1.0))
+
+    return {
+        "nodes": list(nodes.values()),
+        "edges": edges[:1200],
+        "legend": {
+            "case": "处罚案例",
+            "risk_tag": "风险标签",
+            "law": "法规依据",
+            "region": "地区",
+            "organization": "机构",
+        },
+    }

@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")"
+python3 -m pip install -r requirements.txt
+python3 scripts/import_data.py data/raw --reset
+python3 scripts/run_server.py

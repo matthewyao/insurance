@@ -1,0 +1,144 @@
+{
+  "version": "v19_top100_reranker",
+  "created_at": "2026-06-28",
+  "data_dir": "/Users/yk/Desktop/insurance-compliance-rag/测试集/配套数据",
+  "evaluation_policy": {
+    "tuning_dataset": "retrieval_train_queries.jsonl 300条",
+    "primary_generalization_metric": "top100_reranker_oof_metrics",
+    "test_dataset_policy": "test_gold_labels.jsonl 仅用于冻结版本后的聚合评估，不输出逐题答案、错误样本或召回明细",
+    "leakage_controls": {
+      "COMPETITION_USE_VALIDATION_LABELS": false,
+      "ENABLE_TRAIN_PROFILE_INDEX": false,
+      "ENABLE_LABELED_CASE_NEIGHBOR": false,
+      "ENABLE_LABELED_RISK_PRIOR": false,
+      "ENABLE_LABELED_RISK_CLASSIFIER": true,
+      "COMPETITION_TRAINED_RERANKER": true
+    }
+  },
+  "diagnostic": {
+    "train_kfold_deep_candidate_coverage": {
+      "total": 300,
+      "recall_at_1": 0.1433,
+      "recall_at_3": 0.3333,
+      "recall_at_5": 0.4033,
+      "recall_at_10": 0.5033,
+      "recall_at_20": 0.6367,
+      "recall_at_50": 0.8067,
+      "recall_at_100": 0.89,
+      "miss_top100": 33,
+      "rank_buckets": {
+        "01-10": 151,
+        "11-20": 40,
+        "21-50": 51,
+        "51-100": 25
+      }
+    },
+    "interpretation": "训练集正确案例大量落在 11-100 位，说明主要优化方向应从浅层规则加权转向深候选重排和结构化召回。"
+  },
+  "retrieval_config": {
+    "embedding_provider": "remote_bge_m3",
+    "embedding_model": "bge-m3:latest",
+    "query_expansion_retrieval": true,
+    "fact_unit_index": true,
+    "fact_unit_max_per_case": 3,
+    "search_top_k_max": 100,
+    "risk_output_max": 3,
+    "specific_evidence_rerank": "implemented_but_default_off",
+    "score_specific_evidence_max": 0.0,
+    "trained_reranker": true,
+    "trained_reranker_path": "outputs/reranker/fact_reranker_v19_top100.json",
+    "trained_reranker_blend": 1.0,
+    "trained_reranker_model": "standard_scaler + logistic_regression",
+    "trained_reranker_candidate_top_k": 100,
+    "trained_reranker_training_rows": 30000,
+    "trained_reranker_positive_rows": 322
+  },
+  "metrics": {
+    "reranker_oof": {
+      "base": {
+        "total": 300,
+        "recall_at_1": 0.1167,
+        "recall_at_3": 0.3067,
+        "recall_at_5": 0.3833,
+        "recall_at_10": 0.4533,
+        "mrr": 0.2469
+      },
+      "model": {
+        "total": 300,
+        "recall_at_1": 0.13,
+        "recall_at_3": 0.3167,
+        "recall_at_5": 0.39,
+        "recall_at_10": 0.5167,
+        "mrr": 0.2632
+      },
+      "delta": {
+        "recall_at_1": 0.0133,
+        "recall_at_3": 0.01,
+        "recall_at_5": 0.0067,
+        "recall_at_10": 0.0634,
+        "mrr": 0.0163
+      }
+    },
+    "train_case_holdout_runtime": {
+      "total": 300,
+      "recall_at_1": 0.1367,
+      "recall_at_3": 0.3167,
+      "recall_at_5": 0.41,
+      "recall_at_10": 0.5133,
+      "ndcg_at_5": 0.2589,
+      "mrr": 0.2545,
+      "risk_precision": 0.4976,
+      "risk_recall": 0.8641,
+      "risk_f1": 0.5956,
+      "joint_at_5": 0.3967,
+      "joint_at_10": 0.4967
+    },
+    "train_kfold_runtime": {
+      "total": 300,
+      "recall_at_1": 0.1333,
+      "recall_at_3": 0.3267,
+      "recall_at_5": 0.4,
+      "recall_at_10": 0.52,
+      "ndcg_at_5": 0.2543,
+      "mrr": 0.2536,
+      "risk_precision": 0.5093,
+      "risk_recall": 0.8695,
+      "risk_f1": 0.6065,
+      "joint_at_5": 0.3833,
+      "joint_at_10": 0.5033
+    },
+    "sealed_test_aggregate": {
+      "total": 200,
+      "recall_at_1": 0.0,
+      "recall_at_3": 0.0,
+      "recall_at_5": 0.005,
+      "recall_at_10": 0.005,
+      "ndcg_at_5": 0.0007,
+      "mrr": 0.001,
+      "risk_precision": 0.5032,
+      "risk_recall": 0.8817,
+      "risk_f1": 0.61,
+      "joint_at_5": 0.005,
+      "joint_at_10": 0.005
+    }
+  },
+  "comparison_to_v18": {
+    "reranker_oof": {
+      "recall_at_5": "+0.0033",
+      "recall_at_10": "+0.0467",
+      "mrr": "+0.0142"
+    },
+    "sealed_test_aggregate": {
+      "recall_at_5": "+0.0050",
+      "recall_at_10": "+0.0000",
+      "mrr": "+0.0005",
+      "risk_f1": "+0.0000"
+    }
+  },
+  "next_focus": [
+    "继续使用训练集 OOF 做排序优化，不用封存测试逐题调参",
+    "构建条款/违规行为/销售话术/处罚要素的结构化召回通道",
+    "对 Top100 候选做 pairwise/listwise reranker，而不是只做 pointwise logistic",
+    "用生成式模型或规则抽取候选与 query 的事实对应关系，作为可解释排序特征"
+  ]
+}

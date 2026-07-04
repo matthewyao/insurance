@@ -1,0 +1,60 @@
+# macOS / editor noise
+.DS_Store
+*.swp
+*.swo
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local environments
+.venv/
+venv/
+env/
+.venv-graphrag/
+
+# Runtime and local data
+logs/
+data/
+work/
+.playwright-mcp/
+*.log
+
+# Secrets
+.env
+!.env.example
+
+# Large vendored/open-source project checkouts
+vendor/
+open-source-stack/
+
+# Competition raw corpus: keep compact curated data, ignore bulky raw corpus
+测试集/raw_pdfs/
+测试集/raw_text/
+# Local answer files for evaluation only; do not commit answer leakage.
+测试集/配套数据/test_gold_labels.jsonl
+测试集/配套数据/test_queries.jsonl
+
+# Generated outputs: ignore by default, then keep lightweight reproducibility artifacts
+outputs/*
+!outputs/baselines/
+!outputs/baselines/**
+!outputs/reranker/
+!outputs/reranker/**
+!outputs/case_profiles/
+!outputs/case_profiles/**
+!outputs/case_docs/
+!outputs/case_docs/**
+!outputs/retrieval_submission.jsonl
+!outputs/competition_evaluation_latest.json
+!outputs/sealed_test_evaluation_latest.json
+
+# Heavy generated caches / diagnostics
+outputs/diagnostics/
+outputs/embedding_cache/
+
+# Local screenshots / visual check artifacts
+insurance-rag-*.png

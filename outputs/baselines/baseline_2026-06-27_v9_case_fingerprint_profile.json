@@ -1,0 +1,55 @@
+{
+  "version": "v9_case_fingerprint_profile",
+  "created_at": "2026-06-27",
+  "purpose": "泛化安全召回优化：在v8基础上加入细粒度案件指纹，并将风险画像收窄为原文命中和指纹条件扩展，减少同风险大词包污染。",
+  "config": {
+    "COMPETITION_TRAIN_PROFILE_INDEX": "0",
+    "COMPETITION_LABELED_CASE_NEIGHBOR": "0",
+    "COMPETITION_LABELED_RISK_PRIOR": "0",
+    "COMPETITION_LABELED_RISK_CLASSIFIER": "1",
+    "COMPETITION_REMOTE_EMBEDDING": "1",
+    "COMPETITION_REMOTE_EMBEDDING_URL": "http://221.226.39.110:11434/api/embeddings",
+    "COMPETITION_REMOTE_EMBEDDING_MODEL": "bge-m3:latest",
+    "COMPETITION_SCORE_FINGERPRINT_MAX": "0.12",
+    "COMPETITION_SCORE_FINGERPRINT_UNIT": "0.03",
+    "COMPETITION_SCORE_TAG_SPRAWL_UNIT": "0.0",
+    "COMPETITION_SCORE_TAG_SPRAWL_MAX": "0.0"
+  },
+  "index": {
+    "rows": 1583,
+    "embedding_provider": "remote_bge_m3"
+  },
+  "metrics": {
+    "train_case_holdout": {
+      "recall_at_1": 0.0967,
+      "recall_at_3": 0.22,
+      "recall_at_5": 0.29,
+      "recall_at_10": 0.39,
+      "mrr": 0.1797,
+      "ndcg_at_5": 0.1749,
+      "risk_f1": 0.5474,
+      "joint_at_5": 0.2833
+    },
+    "public_validation_observe_only": {
+      "recall_at_1": 0.0,
+      "recall_at_3": 0.0,
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.01,
+      "mrr": 0.0013,
+      "ndcg_at_5": 0.0,
+      "risk_f1": 0.5616,
+      "joint_at_5": 0.0
+    }
+  },
+  "comparison_to_v8": {
+    "train_case_holdout_recall_at_5": "+0.0200",
+    "train_case_holdout_recall_at_10": "+0.0300",
+    "train_case_holdout_joint_at_5": "+0.0200",
+    "tradeoff": "Recall@1与MRR下降，说明候选覆盖改善但头部排序仍需二阶段rerank优化。"
+  },
+  "notes": [
+    "未使用公开200条答案做训练或调参。",
+    "未下载本地大模型，embedding继续使用远端BGE-M3接口。",
+    "公开验证观察集仍低，下一步应做原文级重标注和扩展语料弱监督，而不是继续微调排序常数。"
+  ]
+}

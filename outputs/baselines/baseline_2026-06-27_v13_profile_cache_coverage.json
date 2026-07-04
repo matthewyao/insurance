@@ -1,0 +1,69 @@
+{
+  "version": "v13_profile_cache_coverage",
+  "created_at": "2026-06-27",
+  "data_dir": "/Users/yk/Desktop/insurance-compliance-rag/测试集/配套数据",
+  "evaluation_policy": {
+    "tuning_dataset": "retrieval_train_queries.jsonl 300条，使用 train_case_holdout 口径",
+    "test_dataset_policy": "test_gold_labels.jsonl 仅允许冻结版本后做聚合评估，不用于调参、错误分析或逐题观察",
+    "leakage_controls": {
+      "COMPETITION_USE_VALIDATION_LABELS": false,
+      "ENABLE_TRAIN_PROFILE_INDEX": false,
+      "ENABLE_LABELED_CASE_NEIGHBOR": false,
+      "ENABLE_LABELED_RISK_PRIOR": false,
+      "ENABLE_LABELED_RISK_CLASSIFIER": true
+    }
+  },
+  "retrieval_config": {
+    "embedding_provider": "remote_bge_m3",
+    "embedding_model": "bge-m3:latest",
+    "remote_embedding_url": "http://221.226.39.110:11434/api/embeddings",
+    "case_profile_cache": "/Users/yk/Desktop/insurance-compliance-rag/outputs/case_profiles/competition_case_profiles.jsonl",
+    "case_profile_count": 500,
+    "score_profile_coverage_max": 0.12,
+    "score_profile_coverage_unit": 0.025,
+    "score_evidence_diversity_max": 0.09,
+    "score_tag_boost_max": 0.32,
+    "score_tag_boost_unit": 0.11,
+    "rerank_candidate_multiplier": 4,
+    "rerank_candidate_min": 20
+  },
+  "metrics": {
+    "dataset": "train_case_holdout",
+    "total": 300,
+    "recall_at_1": 0.1233,
+    "recall_at_3": 0.2567,
+    "recall_at_5": 0.3333,
+    "recall_at_10": 0.44,
+    "strong_recall_at_1": 0.12,
+    "strong_recall_at_3": 0.25,
+    "strong_recall_at_5": 0.3267,
+    "strong_recall_at_10": 0.42,
+    "weighted_recall_at_1": 0.1006,
+    "weighted_recall_at_3": 0.2224,
+    "weighted_recall_at_5": 0.2927,
+    "weighted_recall_at_10": 0.383,
+    "ndcg_at_3": 0.1804,
+    "ndcg_at_5": 0.2108,
+    "ndcg_at_10": 0.2404,
+    "mrr": 0.2133,
+    "risk_type_accuracy": 0.9633,
+    "risk_precision": 0.4239,
+    "risk_recall": 0.9122,
+    "risk_f1": 0.5474,
+    "risk_exact_match": 0.0,
+    "joint_at_1": 0.12,
+    "joint_at_3": 0.2433,
+    "joint_at_5": 0.32,
+    "joint_at_10": 0.4267,
+    "top1_strong_accuracy": 0.12
+  },
+  "comparison_to_v12": {
+    "recall_at_1": "+0.0100",
+    "recall_at_3": "+0.0300",
+    "recall_at_5": "+0.0100",
+    "recall_at_10": "+0.0033",
+    "mrr": "+0.0119",
+    "ndcg_at_5": "+0.0104",
+    "joint_at_5": "+0.0100"
+  }
+}

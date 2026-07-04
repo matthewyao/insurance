@@ -1,0 +1,113 @@
+{
+  "version": "v22_structured_ensemble",
+  "created_at": "2026-06-28",
+  "data_dir": "/Users/yk/Desktop/insurance-compliance-rag/测试集/配套数据",
+  "evaluation_policy": {
+    "tuning_dataset": "retrieval_train_queries.jsonl 300条",
+    "primary_generalization_metric": "structured_ensemble_oof_metrics",
+    "test_dataset_policy": "test_gold_labels.jsonl 仅用于冻结版本后的聚合评估，不输出逐题答案、错误样本或召回明细",
+    "leakage_controls": {
+      "COMPETITION_USE_VALIDATION_LABELS": false,
+      "ENABLE_TRAIN_PROFILE_INDEX": false,
+      "ENABLE_LABELED_CASE_NEIGHBOR": false,
+      "ENABLE_LABELED_RISK_PRIOR": false,
+      "ENABLE_LABELED_RISK_CLASSIFIER": true,
+      "COMPETITION_TRAINED_RERANKER": true
+    }
+  },
+  "retrieval_config": {
+    "embedding_provider": "remote_bge_m3",
+    "embedding_model": "bge-m3:latest",
+    "query_expansion_retrieval": true,
+    "fact_unit_index": true,
+    "fact_unit_max_per_case": 3,
+    "search_top_k_max": 100,
+    "risk_output_max": 3,
+    "trained_reranker": true,
+    "trained_reranker_path": "outputs/reranker/fact_reranker_v22_structured_ensemble_top100.json",
+    "trained_reranker_model": "pointwise_pairwise_linear_ensemble",
+    "trained_reranker_candidate_top_k": 100,
+    "feature_count": 88,
+    "base_feature_count": 22,
+    "facet_feature_count": 19,
+    "fingerprint_feature_count": 21,
+    "risk_feature_count": 26,
+    "pairwise_blend": 0.4,
+    "training_rows": 30000,
+    "positive_rows": 322,
+    "pairwise_rows": 15456
+  },
+  "metrics": {
+    "reranker_oof": {
+      "base": {
+        "total": 300,
+        "recall_at_1": 0.1167,
+        "recall_at_3": 0.3067,
+        "recall_at_5": 0.3833,
+        "recall_at_10": 0.4533,
+        "mrr": 0.2469
+      },
+      "model": {
+        "total": 300,
+        "recall_at_1": 0.13,
+        "recall_at_3": 0.3333,
+        "recall_at_5": 0.4233,
+        "recall_at_10": 0.55,
+        "mrr": 0.2761
+      },
+      "best_blend": 0.4,
+      "delta_vs_base": {
+        "recall_at_1": 0.0133,
+        "recall_at_3": 0.0266,
+        "recall_at_5": 0.04,
+        "recall_at_10": 0.0967,
+        "mrr": 0.0292
+      },
+      "delta_vs_v21": {
+        "recall_at_1": -0.0033,
+        "recall_at_3": 0.0133,
+        "recall_at_5": 0.0233,
+        "recall_at_10": 0.0233,
+        "mrr": 0.0091
+      }
+    },
+    "train_kfold_runtime": {
+      "total": 300,
+      "recall_at_1": 0.1433,
+      "recall_at_3": 0.3633,
+      "recall_at_5": 0.46,
+      "recall_at_10": 0.5833,
+      "ndcg_at_5": 0.2864,
+      "mrr": 0.2815,
+      "risk_precision": 0.5093,
+      "risk_recall": 0.8695,
+      "risk_f1": 0.6065,
+      "joint_at_5": 0.44,
+      "joint_at_10": 0.5633
+    },
+    "sealed_test_aggregate": {
+      "total": 200,
+      "recall_at_1": 0.0,
+      "recall_at_3": 0.0,
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.01,
+      "strong_recall_at_10": 0.005,
+      "weighted_recall_at_10": 0.0067,
+      "ndcg_at_10": 0.0021,
+      "mrr": 0.0013,
+      "risk_precision": 0.5032,
+      "risk_recall": 0.8817,
+      "risk_f1": 0.61,
+      "joint_at_10": 0.01
+    }
+  },
+  "diagnosis": {
+    "conclusion": "v22 是当前训练 OOF 最强版本，说明细粒度结构化命中特征和 pointwise/pairwise 融合排序有效；但封存测试案例召回仍很低，核心问题仍是跨分布 case_id 映射泛化。",
+    "do_not_infer": "不能依据封存测试逐题信息继续调参；后续仍应只在训练集 OOF 上做优化选择。",
+    "next_focus": [
+      "训练集内做分风险类型 OOF 误差诊断，找到 Top100 未覆盖或深排失败的风险类别",
+      "构建更强的法规/处罚要素结构化召回通道",
+      "尝试轻量非线性模型或列表排序，但必须保持训练 OOF 验证"
+    ]
+  }
+}

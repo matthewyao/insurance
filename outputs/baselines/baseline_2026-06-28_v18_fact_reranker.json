@@ -1,0 +1,134 @@
+{
+  "version": "v18_fact_reranker",
+  "created_at": "2026-06-28",
+  "data_dir": "/Users/yk/Desktop/insurance-compliance-rag/测试集/配套数据",
+  "evaluation_policy": {
+    "tuning_dataset": "retrieval_train_queries.jsonl 300条",
+    "primary_generalization_metric": "reranker_oof_metrics",
+    "runtime_metric": "train_case_holdout/train_kfold 使用全量训练后的 reranker，仅代表当前服务加载后的训练集表现，偏乐观",
+    "test_dataset_policy": "test_gold_labels.jsonl 仅用于冻结版本后的聚合评估，不输出逐题答案、错误样本或召回明细",
+    "leakage_controls": {
+      "COMPETITION_USE_VALIDATION_LABELS": false,
+      "ENABLE_TRAIN_PROFILE_INDEX": false,
+      "ENABLE_LABELED_CASE_NEIGHBOR": false,
+      "ENABLE_LABELED_RISK_PRIOR": false,
+      "ENABLE_LABELED_RISK_CLASSIFIER": true,
+      "COMPETITION_TRAINED_RERANKER": true
+    }
+  },
+  "retrieval_config": {
+    "embedding_provider": "remote_bge_m3",
+    "embedding_model": "bge-m3:latest",
+    "query_expansion_retrieval": true,
+    "fact_unit_index": true,
+    "fact_unit_max_per_case": 3,
+    "score_fact_unit_source_boost": 0.005,
+    "risk_output_max": 3,
+    "specific_evidence_rerank": "implemented_but_default_off",
+    "score_specific_evidence_max": 0.0,
+    "trained_reranker": true,
+    "trained_reranker_path": "outputs/reranker/fact_reranker_v18.json",
+    "trained_reranker_blend": 1.0,
+    "trained_reranker_model": "standard_scaler + logistic_regression",
+    "trained_reranker_training_rows": 6000,
+    "trained_reranker_positive_rows": 195
+  },
+  "metrics": {
+    "reranker_oof": {
+      "base": {
+        "total": 300,
+        "recall_at_1": 0.1167,
+        "recall_at_3": 0.3067,
+        "recall_at_5": 0.3833,
+        "recall_at_10": 0.4533,
+        "mrr": 0.2394
+      },
+      "model": {
+        "total": 300,
+        "recall_at_1": 0.1233,
+        "recall_at_3": 0.3267,
+        "recall_at_5": 0.3867,
+        "recall_at_10": 0.47,
+        "mrr": 0.249
+      },
+      "delta": {
+        "recall_at_1": 0.0066,
+        "recall_at_3": 0.02,
+        "recall_at_5": 0.0034,
+        "recall_at_10": 0.0167,
+        "mrr": 0.0096
+      }
+    },
+    "train_case_holdout_runtime": {
+      "total": 300,
+      "recall_at_1": 0.1333,
+      "recall_at_3": 0.3267,
+      "recall_at_5": 0.4167,
+      "recall_at_10": 0.5167,
+      "ndcg_at_5": 0.263,
+      "mrr": 0.2565,
+      "risk_precision": 0.4976,
+      "risk_recall": 0.8641,
+      "risk_f1": 0.5956,
+      "joint_at_5": 0.4033,
+      "joint_at_10": 0.5
+    },
+    "train_kfold_runtime": {
+      "total": 300,
+      "recall_at_1": 0.1333,
+      "recall_at_3": 0.3367,
+      "recall_at_5": 0.41,
+      "recall_at_10": 0.52,
+      "ndcg_at_5": 0.2614,
+      "mrr": 0.2589,
+      "risk_precision": 0.5093,
+      "risk_recall": 0.8695,
+      "risk_f1": 0.6065,
+      "joint_at_5": 0.3933,
+      "joint_at_10": 0.5
+    },
+    "sealed_test_aggregate": {
+      "total": 200,
+      "recall_at_1": 0.0,
+      "recall_at_3": 0.0,
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.005,
+      "ndcg_at_5": 0.0,
+      "mrr": 0.0005,
+      "risk_precision": 0.5032,
+      "risk_recall": 0.8817,
+      "risk_f1": 0.61,
+      "joint_at_5": 0.0,
+      "joint_at_10": 0.005
+    }
+  },
+  "comparison_to_v17": {
+    "reranker_oof_vs_v17_train_kfold": {
+      "recall_at_5": "+0.0034",
+      "recall_at_10": "+0.0133",
+      "mrr": "+0.0189"
+    },
+    "runtime_train_kfold_vs_v17": {
+      "recall_at_5": "+0.0267",
+      "recall_at_10": "+0.0633",
+      "mrr": "+0.0288",
+      "risk_f1": "+0.0000",
+      "joint_at_5": "+0.0266"
+    },
+    "sealed_test_vs_v17": {
+      "recall_at_5": "+0.0000",
+      "recall_at_10": "-0.0050",
+      "mrr": "-0.0008",
+      "risk_f1": "+0.0000",
+      "joint_at_10": "-0.0050"
+    }
+  },
+  "diagnosis": {
+    "conclusion": "v18 的轻量事实级 reranker 在训练 OOF 上有小幅提升，但封存测试聚合没有改善，说明当前主要瓶颈不是 Top20 内排序，而是跨数据分布的候选覆盖和案例 ID 泛化。",
+    "next_focus": [
+      "扩大并诊断候选覆盖，但只在训练集上看覆盖率，不读取测试逐题错误",
+      "用法规条款/违规类型/处罚要素做结构化召回通道，降低对已知 case_id 的依赖",
+      "把案例匹配拆成先判风险要素、再映射相似处罚案例的两阶段任务"
+    ]
+  }
+}

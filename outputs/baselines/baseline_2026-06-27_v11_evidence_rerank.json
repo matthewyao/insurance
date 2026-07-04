@@ -1,0 +1,63 @@
+{
+  "version": "v11_evidence_rerank",
+  "created_at": "2026-06-27",
+  "purpose": "在v10原文事实画像基础上新增轻量二阶段多证据重排，对同时被risk_profile、fact_profile、raw_text、structured等多路证据支持的候选案例小幅加权。",
+  "config": {
+    "COMPETITION_TRAIN_PROFILE_INDEX": "0",
+    "COMPETITION_LABELED_CASE_NEIGHBOR": "0",
+    "COMPETITION_LABELED_RISK_PRIOR": "0",
+    "COMPETITION_LABELED_RISK_CLASSIFIER": "1",
+    "COMPETITION_REMOTE_EMBEDDING": "1",
+    "COMPETITION_REMOTE_EMBEDDING_MODEL": "bge-m3:latest",
+    "COMPETITION_SCORE_FACT_PROFILE_SOURCE_BOOST": "0.0",
+    "COMPETITION_FACT_SCENARIO_TEMPLATES": "0",
+    "COMPETITION_SCORE_EVIDENCE_DIVERSITY_MAX": "0.09",
+    "COMPETITION_SCORE_EVIDENCE_DIVERSITY_UNIT": "0.018"
+  },
+  "index": {
+    "rows": 2083,
+    "embedding_provider": "remote_bge_m3"
+  },
+  "metrics": {
+    "train_case_holdout": {
+      "recall_at_1": 0.11,
+      "recall_at_3": 0.2267,
+      "recall_at_5": 0.32,
+      "recall_at_10": 0.4367,
+      "mrr": 0.1981,
+      "ndcg_at_5": 0.1968,
+      "risk_f1": 0.5474,
+      "joint_at_5": 0.3067
+    },
+    "public_validation_observe_only": {
+      "recall_at_1": 0.0,
+      "recall_at_3": 0.0,
+      "recall_at_5": 0.0,
+      "recall_at_10": 0.005,
+      "mrr": 0.0006,
+      "ndcg_at_5": 0.0,
+      "risk_f1": 0.5616,
+      "joint_at_5": 0.0
+    }
+  },
+  "comparison": {
+    "to_v10": {
+      "recall_at_1": "+0.0133",
+      "recall_at_5": "+0.0300",
+      "recall_at_10": "+0.0400",
+      "mrr": "+0.0184",
+      "joint_at_5": "+0.0234"
+    },
+    "to_v8": {
+      "recall_at_5": "+0.0500",
+      "recall_at_10": "+0.0767",
+      "mrr": "+0.0138",
+      "joint_at_5": "+0.0434"
+    }
+  },
+  "notes": [
+    "该重排不使用训练query-case记忆，不使用公开验证答案监督。",
+    "公开验证观察集仍低，说明隐藏泛化还需要更强的原文级重标注或远端reranker/LLM judge。",
+    "没有下载本地大模型，embedding继续使用远端BGE-M3。"
+  ]
+}
