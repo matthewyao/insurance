@@ -28,7 +28,7 @@ from .competition import (
 from .db import init_db, reset_db, rows_to_dicts, connect
 from .ingest import import_path
 from .open_source import component_status, export_case_docs
-from .retrieval import search_cases, stats
+from .retrieval import search_cases, stats, dashboard_stats
 from .text import split_tags
 from .workflow import audit_text
 
@@ -248,6 +248,12 @@ def health():
 @app.get("/api/stats")
 def get_stats():
     return stats()
+
+
+@app.get("/api/stats/dashboard")
+def get_dashboard_stats():
+    """运营控制台真实聚合数据（省份分布/风险标签/机构/处罚金额/最新案例）。"""
+    return dashboard_stats()
 
 
 @app.get("/api/integrations/status")

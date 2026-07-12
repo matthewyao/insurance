@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+import re
 from collections import defaultdict
 
 import numpy as np
@@ -237,4 +238,166 @@ def stats() -> dict:
         "graph_edges": edge_count,
         "top_risk_tags": [dict(row) for row in tags],
         "top_regulators": [dict(row) for row in regulators],
+    }
+
+
+# 省级行政区 → 标准简称（用于从监管机关名称聚合到省份）。
+# 顺序：优先匹配计划单列市/特别行政区/直辖市等更具体的关键词，再匹配省。
+_PROVINCE_KEYWORDS: list[tuple[str, str]] = [
+    ("北京", "北京"), ("上海", "上海"), ("天津", "天津"), ("重庆", "重庆"),
+    ("深圳", "广东"), ("广东", "广东"), ("宁波", "浙江"), ("浙江", "浙江"),
+    ("青岛", "山东"), ("山东", "山东"), ("厦门", "福建"), ("福建", "福建"),
+    ("大连", "辽宁"), ("辽宁", "辽宁"), ("江苏", "江苏"), ("河南", "河南"),
+    ("河北", "河北"), ("四川", "四川"), ("湖北", "湖北"), ("湖南", "湖南"),
+    ("陕西", "陕西"), ("安徽", "安徽"), ("江西", "江西"), ("山西", "山西"),
+    ("黑龙江", "黑龙江"), ("吉林", "吉林"), ("内蒙古", "内蒙古"),
+    ("广西", "广西"), ("云南", "云南"), ("贵州", "贵州"), ("甘肃", "甘肃"),
+    ("宁夏", "宁夏"), ("海南", "海南"), ("青海", "青海"), ("西藏", "西藏"),
+    ("新疆", "新疆"), ("香港", "香港"), ("澳门", "澳门"), ("台湾", "台湾"),
+]
+
+_AMOUNT_RE = re.compile(r"([0-9]+(?:\.[0-9]+)?)\s*万元")
+
+# 真实机构名的正向特征词（用于剔除 PDF 解析噪声，如“请在接到本处罚决定书…”这类程序性文本）
+_ORG_KEYWORDS = ("保险", "公司", "银行", "经纪", "代理", "分行", "支公司", "分公司")
+# 明显是处罚文书正文/程序性表述、并非机构名的噪声特征
+_ORG_NOISE = ("处罚决定", "当事人", "送达", "复印件", "凭证", "接到本", "日内", "如不服")
+
+
+def _is_valid_org(name: str) -> bool:
+    name = (name or "").strip()
+    if not name or len(name) > 30:
+        return False
+    if name in ("保险机构", "某寿险", "某财险"):
+        return False
+    if any(n in name for n in _ORG_NOISE):
+        return False
+    return any(k in name for k in _ORG_KEYWORDS)
+
+
+def _province_of(text: str) -> str | None:
+    """从监管机关/机构名称中提取标准省份简称，匹配不到返回 None。"""
+    if not text:
+        return None
+    for keyword, short in _PROVINCE_KEYWORDS:
+        if keyword in text:
+            return short
+    return None
+
+
+def _penalty_amount_wan(text: str) -> float:
+    """从处罚内容原文中解析累计罚款金额（单位：万元），解析不到返回 0。"""
+    if not text:
+        return 0.0
+    return sum(float(x) for x in _AMOUNT_RE.findall(text))
+
+
+def dashboard_stats() -> dict:
+    """为运营控制台（风险预警大图 / 数据总览）提供的真实聚合数据。
+
+    全部来源于 data 库中已导入的真实监管处罚案例，只读、不改动检索逻辑：
+      - province_distribution：按监管机关名称聚合的各省处罚案例数
+      - top_risk_tags：真实风险标签分布（来自 graph_edges）
+      - top_regulators / top_organizations：真实机构分布
+      - penalty：从处罚内容原文正则解析出的罚款金额聚合
+      - latest_cases：最新入库的若干案例（供“监管动态”滚动展示）
+    """
+    with connect() as conn:
+        case_count = conn.execute("SELECT COUNT(*) AS n FROM cases").fetchone()["n"]
+        cases = conn.execute(
+            """
+            SELECT id, external_id, organization, regulator, violation_type,
+                   tags, penalty_action
+            FROM cases
+            """
+        ).fetchall()
+
+        tags = conn.execute(
+            """
+            SELECT target_id, COUNT(*) AS n
+            FROM graph_edges
+            WHERE target_type = 'risk_tag'
+              AND target_id IS NOT NULL AND TRIM(target_id) != '' AND target_id != '其他'
+            GROUP BY target_id
+            ORDER BY n DESC
+            LIMIT 12
+            """
+        ).fetchall()
+
+    # 省份聚合
+    prov_counts: dict[str, int] = defaultdict(int)
+    prov_amount: dict[str, float] = defaultdict(float)
+    org_counts: dict[str, int] = defaultdict(int)
+    total_amount = 0.0
+    amount_case_count = 0
+    top_penalties: list[dict] = []
+
+    for row in cases:
+        prov = _province_of(row["regulator"] or "") or _province_of(row["organization"] or "")
+        amt = _penalty_amount_wan(row["penalty_action"] or "")
+        if amt > 0:
+            total_amount += amt
+            amount_case_count += 1
+            top_penalties.append(
+                {
+                    "external_id": row["external_id"],
+                    "organization": row["organization"],
+                    "regulator": row["regulator"],
+                    "violation_type": row["violation_type"],
+                    "amount_wan": round(amt, 2),
+                }
+            )
+        if prov:
+            prov_counts[prov] += 1
+            prov_amount[prov] += amt
+        org = (row["organization"] or "").strip()
+        if _is_valid_org(org):
+            org_counts[org] += 1
+
+    province_distribution = [
+        {"province": p, "count": c, "amount_wan": round(prov_amount[p], 2)}
+        for p, c in sorted(prov_counts.items(), key=lambda kv: (-kv[1], kv[0]))
+    ]
+    top_penalties.sort(key=lambda x: x["amount_wan"], reverse=True)
+    top_organizations = [
+        {"organization": o, "count": c}
+        for o, c in sorted(org_counts.items(), key=lambda kv: (-kv[1], kv[0]))[:10]
+    ]
+
+    # 最新入库案例（按主键倒序近似“最新”），拼装成监管动态条目
+    def _clean_disp(text: str, limit: int = 24) -> str:
+        text = (text or "").strip()
+        # 去掉解析残留的字段前缀（如“名称 xxx监管分局”）
+        text = re.sub(r"^(名称|机构名称|被处罚当事人|当事人)[\s:：]*", "", text)
+        return (text[:limit] or "—")
+
+    latest = sorted(cases, key=lambda r: r["id"], reverse=True)[:12]
+    latest_cases = []
+    for row in latest:
+        amt = _penalty_amount_wan(row["penalty_action"] or "")
+        latest_cases.append(
+            {
+                "external_id": row["external_id"],
+                "organization": _clean_disp(row["organization"], 26),
+                "regulator": _clean_disp(row["regulator"], 20),
+                "violation_type": _clean_disp(row["violation_type"], 16),
+                "amount_wan": round(amt, 2) if amt > 0 else None,
+            }
+        )
+
+    return {
+        "cases": case_count,
+        "province_distribution": province_distribution,
+        "province_covered": len(prov_counts),
+        "top_risk_tags": [dict(row) for row in tags],
+        "risk_tag_count": len(tags),
+        "top_organizations": top_organizations,
+        "organization_covered": len(org_counts),
+        "penalty": {
+            "total_wan": round(total_amount, 2),
+            "case_count": amount_case_count,
+            "avg_wan": round(total_amount / amount_case_count, 2) if amount_case_count else 0,
+            "top_cases": top_penalties[:8],
+        },
+        "latest_cases": latest_cases,
     }
