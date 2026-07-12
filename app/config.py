@@ -18,6 +18,8 @@ if not DATABASE_PATH.is_absolute():
 APP_HOST = os.getenv("APP_HOST", "127.0.0.1")
 APP_PORT = int(os.getenv("APP_PORT", "8010"))
 TOP_K = int(os.getenv("TOP_K", "8"))
+APP_ACCESS_KEY = os.getenv("APP_ACCESS_KEY", "").strip()
+APP_ACCESS_COOKIE_NAME = os.getenv("APP_ACCESS_COOKIE_NAME", "insurance_rag_access")
 
 
 def ensure_dirs() -> None:

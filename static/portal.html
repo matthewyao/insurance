@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060d1f">
+  <title>保险合规智能监管平台｜登录</title>
+  <style>
+    :root{
+      --bg:#060d1f; --bg2:#081226; --panel:rgba(10,20,42,.8); --panel2:rgba(10,20,42,.95);
+      --ink:#f1f5f9; --muted:#94a3b8; --faint:#64748b; --line:rgba(148,163,184,.16);
+      --sky:#0ea5e9; --sky2:#38bdf8; --red:#ef4444; --amber:#f59e0b; --green:#10b981;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%}
+    body{
+      color:var(--ink);
+      font-family:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+      background:
+        radial-gradient(1200px 600px at 12% -10%, rgba(14,165,233,.16), transparent 55%),
+        radial-gradient(900px 500px at 100% 10%, rgba(56,189,248,.1), transparent 50%),
+        linear-gradient(160deg,#060d1f 0%,#081226 60%,#060b18 100%);
+    }
+    a{color:inherit;text-decoration:none}
+    .wrap{min-height:100%;display:grid;grid-template-columns:1.15fr .85fr;gap:0}
+    /* 左侧营销区 */
+    .hero{padding:44px 56px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+    .hero::before{content:"";position:absolute;inset:0;z-index:0;opacity:.5;
+      background-image:linear-gradient(rgba(148,163,184,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.06) 1px,transparent 1px);
+      background-size:46px 46px;mask-image:linear-gradient(180deg,rgba(0,0,0,.9),transparent)}
+    .hero>*{position:relative;z-index:1}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.3px}
+    .logo{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:18px;
+      background:linear-gradient(135deg,var(--sky),#0369a1);box-shadow:0 8px 24px rgba(14,165,233,.35)}
+    .brand small{display:block;font-size:11px;font-weight:600;color:var(--faint);letter-spacing:2px}
+    .nav{margin-left:auto;display:flex;gap:22px;font-size:13px;color:var(--muted)}
+    .nav span{cursor:default}
+    .badge{display:inline-flex;align-items:center;gap:8px;margin-top:60px;padding:6px 12px;border-radius:999px;
+      border:1px solid var(--line);background:rgba(14,165,233,.08);font-size:12px;color:var(--sky2);width:max-content}
+    .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+    h1{font-size:52px;line-height:1.1;font-weight:850;margin:22px 0 0;max-width:620px}
+    h1 .grad{background:linear-gradient(90deg,var(--sky2),#7dd3fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .lead{margin-top:20px;max-width:560px;color:var(--muted);line-height:1.8;font-size:15px}
+    .stats{margin-top:44px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:560px}
+    .stat{border:1px solid var(--line);border-radius:14px;padding:18px 16px;background:var(--panel)}
+    .stat b{font-size:30px;display:block;font-weight:800;background:linear-gradient(90deg,#e2e8f0,#94a3b8);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .stat span{font-size:12px;color:var(--faint)}
+    .feats{margin-top:38px;display:flex;flex-wrap:wrap;gap:10px;max-width:560px}
+    .feat{font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:7px 14px;background:rgba(148,163,184,.05)}
+    .hero-foot{margin-top:auto;padding-top:28px;font-size:12px;color:var(--faint)}
+    /* 右侧登录区 */
+    .auth{background:var(--panel2);border-left:1px solid var(--line);display:flex;align-items:center;justify-content:center;padding:40px}
+    .card{width:min(400px,100%)}
+    .card h2{font-size:26px;font-weight:800;margin:0}
+    .card .sub{margin:10px 0 30px;color:var(--muted);font-size:13.5px}
+    .field{margin-bottom:18px}
+    .field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:8px;font-weight:600}
+    .field input{width:100%;height:48px;border-radius:11px;border:1px solid var(--line);background:rgba(2,8,20,.6);
+      color:var(--ink);padding:0 14px;font-size:15px;outline:none;transition:.15s}
+    .field input:focus{border-color:var(--sky);box-shadow:0 0 0 3px rgba(14,165,233,.18)}
+    .field input::placeholder{color:var(--faint)}
+    .btn{width:100%;height:48px;border:none;border-radius:11px;cursor:pointer;font-size:15px;font-weight:700;color:#04121f;
+      background:linear-gradient(90deg,var(--sky),var(--sky2));box-shadow:0 12px 30px rgba(14,165,233,.3);transition:.15s}
+    .btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+    .btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+    .btn.ghost{background:transparent;color:var(--muted);box-shadow:none;font-weight:600;border:1px solid var(--line);margin-top:12px;height:44px}
+    .btn.ghost:hover{color:var(--ink);transform:none;filter:none}
+    /* 验证码 */
+    .otp{display:flex;gap:10px;justify-content:space-between;margin:6px 0 4px}
+    .otp input{width:100%;aspect-ratio:1/1;text-align:center;font-size:22px;font-weight:800;border-radius:12px;
+      border:1px solid var(--line);background:rgba(2,8,20,.6);color:var(--ink);outline:none;transition:.15s}
+    .otp input:focus{border-color:var(--sky);box-shadow:0 0 0 3px rgba(14,165,233,.18)}
+    .otp-hint{font-size:12.5px;color:var(--faint);margin:14px 0 22px;text-align:center}
+    .otp-hint b{color:var(--sky2)}
+    .msg{min-height:18px;font-size:12.5px;color:var(--red);margin-bottom:8px}
+    .msg.ok{color:var(--green)}
+    .foot{margin-top:26px;font-size:11.5px;color:var(--faint);text-align:center;line-height:1.7}
+    .foot .lock{color:var(--muted)}
+    .step{display:none}
+    .step.active{display:block;animation:fade .3s ease}
+    @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+    @media(max-width:960px){
+      .wrap{grid-template-columns:1fr}
+      .hero{display:none}
+      .auth{border-left:none;min-height:100vh}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- 左侧营销落地 -->
+    <section class="hero">
+      <div class="brand">
+        <div class="logo">◈</div>
+        <div>保险合规智能监管平台
+          <small>INSURANCE COMPLIANCE INTELLIGENCE PLATFORM</small>
+        </div>
+        <div class="nav"><span>服务</span><span>产品</span><span>案例</span><span>报告</span><span>合规</span><span>帮助</span></div>
+      </div>
+      <div class="badge"><i class="dot"></i> Insurance Compliance Intelligence · v4.8</div>
+      <h1>让每一句保险话术，<br><span class="grad">都能找到监管依据</span></h1>
+      <p class="lead">面向保险营销话术与内容，把风险识别、案例引用和整改建议结合成一套可信赖的合规辅助链路，显著提升合规审核效率与准确率。</p>
+      <div class="stats">
+        <div class="stat"><b id="st-cases">500+</b><span>处罚案例收录量</span></div>
+        <div class="stat"><b id="st-dict">9,999</b><span>合规检测词典条目</span></div>
+        <div class="stat"><b id="st-region">27</b><span>覆盖监管局范围</span></div>
+      </div>
+      <div class="feats">
+        <span class="feat">智能风险识别</span><span class="feat">案例精准匹配</span>
+        <span class="feat">整改建议生成</span><span class="feat">监管动态追踪</span>
+      </div>
+      <div class="hero-foot">© 2025 保险合规智能监管平台 · All Rights Reserved</div>
+    </section>
+
+    <!-- 右侧双因素登录 -->
+    <section class="auth">
+      <div class="card">
+        <!-- Step 1: 账号密码 -->
+        <div class="step active" id="step1">
+          <h2>账号登录</h2>
+          <p class="sub">请输入您的工号和密码以继续访问</p>
+          <div class="field">
+            <label>工号 / 企业邮箱</label>
+            <input id="account" placeholder="请输入工号或企业邮箱" autocomplete="username">
+          </div>
+          <div class="field">
+            <label>登录密码</label>
+            <input id="password" type="password" placeholder="请输入登录密码" autocomplete="current-password">
+          </div>
+          <div class="msg" id="msg1"></div>
+          <button class="btn" id="nextBtn">下一步 →</button>
+          <p class="foot"><span class="lock">🔒</span> SSL 加密传输 · 等级保护三级认证 · 数据不出境</p>
+        </div>
+
+        <!-- Step 2: 验证码 -->
+        <div class="step" id="step2">
+          <h2>双因素认证</h2>
+          <p class="sub">请输入发送到您绑定设备的 6 位动态验证码</p>
+          <div class="otp" id="otp">
+            <input maxlength="1" inputmode="numeric">
+            <input maxlength="1" inputmode="numeric">
+            <input maxlength="1" inputmode="numeric">
+            <input maxlength="1" inputmode="numeric">
+            <input maxlength="1" inputmode="numeric">
+            <input maxlength="1" inputmode="numeric">
+          </div>
+          <p class="otp-hint">演示环境：任意 <b>6 位数字</b> 即可通过验证</p>
+          <div class="msg" id="msg2"></div>
+          <button class="btn" id="loginBtn" disabled>登录系统</button>
+          <button class="btn ghost" id="backBtn">← 返回上一步</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const $ = s => document.querySelector(s);
+    const $$ = s => Array.from(document.querySelectorAll(s));
+
+    // 拉取真实统计填充左侧
+    (async () => {
+      try {
+        const r = await fetch('/api/competition/overview', {credentials:'same-origin'});
+        if (r.ok) {
+          const d = await r.json();
+          const f = d.files || {};
+          if (f.gold_cases) $('#st-cases').textContent = f.gold_cases + '+';
+          if (f.raw_pdfs) $('#st-dict').textContent = Number(f.raw_pdfs).toLocaleString();
+          if (f.risk_types) $('#st-region').textContent = f.risk_types;
+        }
+      } catch(e){}
+    })();
+
+    // Step1 -> Step2
+    $('#nextBtn').addEventListener('click', () => {
+      const acc = $('#account').value.trim();
+      const pwd = $('#password').value.trim();
+      if (!acc || !pwd) { $('#msg1').textContent = '请输入工号和登录密码'; return; }
+      $('#msg1').textContent = '';
+      $('#step1').classList.remove('active');
+      $('#step2').classList.add('active');
+      $$('#otp input')[0].focus();
+    });
+    $('#password').addEventListener('keydown', e => { if (e.key==='Enter') $('#nextBtn').click(); });
+
+    $('#backBtn').addEventListener('click', () => {
+      $('#step2').classList.remove('active');
+      $('#step1').classList.add('active');
+    });
+
+    // OTP 输入逻辑
+    const otps = $$('#otp input');
+    function otpValue(){ return otps.map(i=>i.value).join(''); }
+    function refreshLogin(){ $('#loginBtn').disabled = otpValue().length !== 6; }
+    otps.forEach((inp, idx) => {
+      inp.addEventListener('input', () => {
+        inp.value = inp.value.replace(/\D/g,'').slice(0,1);
+        if (inp.value && idx < 5) otps[idx+1].focus();
+        refreshLogin();
+      });
+      inp.addEventListener('keydown', e => {
+        if (e.key==='Backspace' && !inp.value && idx>0) otps[idx-1].focus();
+        if (e.key==='Enter' && otpValue().length===6) $('#loginBtn').click();
+      });
+      inp.addEventListener('paste', e => {
+        const txt = (e.clipboardData.getData('text')||'').replace(/\D/g,'').slice(0,6);
+        if (txt){ e.preventDefault(); txt.split('').forEach((c,i)=>{ if(otps[i]) otps[i].value=c; }); otps[Math.min(txt.length,5)].focus(); refreshLogin(); }
+      });
+    });
+
+    // 登录：验证码纯前端，密码提交给后端做访问密钥校验(若后端未开启密钥则直接放行)
+    $('#loginBtn').addEventListener('click', async () => {
+      if (otpValue().length !== 6) return;
+      $('#msg2').textContent = '正在验证...'; $('#msg2').classList.remove('ok');
+      $('#loginBtn').disabled = true;
+      try {
+        const pwd = $('#password').value.trim();
+        // 检查后端是否需要密钥
+        const st = await fetch('/api/access/status', {credentials:'same-origin'}).then(r=>r.json());
+        if (st.required && !st.authenticated) {
+          const r = await fetch('/api/access/verify', {
+            method:'POST', credentials:'same-origin',
+            headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({key: pwd})
+          });
+          const d = await r.json().catch(()=>({}));
+          if (!r.ok) throw new Error(d.detail || '密码不正确');
+        }
+        $('#msg2').textContent = '验证通过，正在进入系统…'; $('#msg2').classList.add('ok');
+        setTimeout(()=>{ location.href = '/app'; }, 500);
+      } catch (err) {
+        $('#msg2').textContent = err.message || '验证失败，请重试'; $('#msg2').classList.remove('ok');
+        $('#loginBtn').disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

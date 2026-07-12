@@ -3,7 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>保险合规智能检索展示台</title>
+  <meta name="theme-color" content="#080a0f">
+  <meta name="description" content="保险营销合规知识增强检索项目：风险识别、处罚案例召回、证据解释与管理后台验证。">
+  <title>保险合规智能检索｜项目介绍与验证</title>
   <style>
     :root {
       --bg: #080a0f;
@@ -21,7 +23,7 @@
       --shadow: 0 22px 70px rgba(0,0,0,.34);
     }
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; scroll-padding-top: 84px; }
     body {
       margin: 0;
       color: var(--ink);
@@ -173,14 +175,16 @@
     }
     .nav { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
     .nav a {
+      flex: 0 0 auto;
       padding: 8px 10px;
       border-radius: 8px;
       color: #d5deea;
       font-size: 13px;
       font-weight: 760;
+      white-space: nowrap;
     }
     .nav a:hover { background: rgba(255,255,255,.08); color: #fff; }
-    .nav-lock { min-height: 34px; padding: 7px 10px; font-size: 13px; }
+    .nav-lock { flex: 0 0 auto; min-height: 34px; padding: 7px 10px; font-size: 13px; }
 
     .hero {
       position: relative;
@@ -287,6 +291,250 @@
     }
     .mini-metric b { display: block; font-size: 30px; line-height: 1; }
     .mini-metric span { display: block; margin-top: 8px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+
+    .scroll-progress {
+      position: fixed;
+      inset: 0 auto auto 0;
+      z-index: 80;
+      width: 100%;
+      height: 3px;
+      transform: scaleX(0);
+      transform-origin: 0 50%;
+      background: linear-gradient(90deg, var(--teal), var(--cyan), var(--amber));
+      pointer-events: none;
+    }
+    .nav a.active { color: #fff; background: rgba(36,214,182,.11); }
+    .hero-title-accent {
+      display: block;
+      color: #8ef4df;
+      text-shadow: 0 0 42px rgba(36,214,182,.16);
+    }
+    .demo-window {
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 88% 0%, rgba(36,214,182,.15), transparent 17rem),
+        rgba(10,15,23,.88);
+      box-shadow: 0 34px 90px rgba(0,0,0,.36), inset 0 1px 0 rgba(255,255,255,.05);
+    }
+    .demo-window-bar {
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 16px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      color: #78889b;
+      font-size: 10px;
+      font-weight: 820;
+      letter-spacing: .12em;
+    }
+    .window-dots { display: flex; gap: 6px; }
+    .window-dots i { width: 7px; height: 7px; border-radius: 999px; background: rgba(255,255,255,.18); }
+    .window-dots i:first-child { background: var(--teal); box-shadow: 0 0 0 5px rgba(36,214,182,.08); }
+    .demo-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #9cebdc;
+      letter-spacing: 0;
+    }
+    .demo-live::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--teal); }
+    .demo-window-body { padding: 18px; }
+    .demo-query {
+      padding: 16px;
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 14px;
+      background: rgba(255,255,255,.045);
+    }
+    .demo-label { color: #718094; font-size: 9px; font-weight: 850; letter-spacing: .13em; }
+    .demo-query p { margin-top: 9px; color: #eff6fb; font-size: 13px; line-height: 1.62; font-weight: 720; }
+    .risk-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .risk-chips span {
+      padding: 6px 9px;
+      border-radius: 999px;
+      color: #baf7eb;
+      background: rgba(36,214,182,.12);
+      font-size: 10px;
+      font-weight: 760;
+    }
+    .demo-flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 11px 0; }
+    .demo-flow span {
+      position: relative;
+      padding: 8px 4px;
+      border-radius: 8px;
+      color: #8292a6;
+      background: rgba(255,255,255,.035);
+      font-size: 9px;
+      font-weight: 760;
+      text-align: center;
+    }
+    .demo-flow span:not(:last-child)::after {
+      content: "→";
+      position: absolute;
+      top: 50%;
+      right: -8px;
+      z-index: 2;
+      transform: translateY(-52%);
+      color: rgba(88,199,255,.62);
+    }
+    .demo-result-list { display: grid; gap: 7px; margin-top: 9px; }
+    .demo-result {
+      display: grid;
+      grid-template-columns: 28px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 10px;
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: 10px;
+      background: rgba(255,255,255,.038);
+    }
+    .demo-rank {
+      display: grid;
+      place-items: center;
+      width: 27px;
+      height: 27px;
+      border-radius: 8px;
+      color: #06110e;
+      background: linear-gradient(135deg, var(--teal), #8aefd9);
+      font-size: 9px;
+      font-weight: 950;
+    }
+    .demo-result strong { display: block; font-size: 11px; }
+    .demo-result small { display: block; margin-top: 3px; color: #6f8094; font-size: 9px; }
+    .demo-score { color: #aef4e6; font-size: 10px; font-weight: 850; }
+    .demo-window .hero-metrics { margin-top: 11px; }
+    .demo-window .mini-metric { min-height: 78px; padding: 11px; background: rgba(255,255,255,.045); }
+    .demo-window .mini-metric b { font-size: 23px; }
+    .demo-window .mini-metric span { margin-top: 6px; font-size: 9px; }
+    .hero-stat-ribbon {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      overflow: hidden;
+      margin-top: 26px;
+      border: 1px solid rgba(255,255,255,.11);
+      border-radius: 16px;
+      background: rgba(15,20,29,.72);
+      box-shadow: 0 18px 54px rgba(0,0,0,.20);
+      backdrop-filter: blur(14px);
+    }
+    .hero-stat {
+      min-height: 105px;
+      padding: 20px;
+      border-right: 1px solid rgba(255,255,255,.09);
+    }
+    .hero-stat:last-child { border-right: 0; }
+    .hero-stat b {
+      display: block;
+      color: #85ead5;
+      font-size: 28px;
+      line-height: 1;
+      font-weight: 950;
+      font-variant-numeric: tabular-nums;
+    }
+    .hero-stat span { display: block; margin-top: 9px; color: #7f8da0; font-size: 10px; line-height: 1.5; }
+    .section-index {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 10px;
+      color: var(--teal);
+      font-size: 10px;
+      font-weight: 850;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .section-index::after { content: ""; width: 34px; height: 1px; background: currentColor; opacity: .5; }
+    .challenge-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .challenge-card {
+      position: relative;
+      min-height: 260px;
+      padding: 24px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 14px;
+      background:
+        linear-gradient(145deg, rgba(36,214,182,.06), transparent 48%),
+        rgba(18,24,34,.70);
+      box-shadow: 0 18px 48px rgba(0,0,0,.16);
+    }
+    .challenge-card::after {
+      content: attr(data-no);
+      position: absolute;
+      right: 14px;
+      bottom: -24px;
+      color: rgba(255,255,255,.035);
+      font-size: 112px;
+      line-height: 1;
+      font-weight: 950;
+    }
+    .challenge-card small { color: var(--teal); font-size: 10px; font-weight: 850; letter-spacing: .11em; }
+    .challenge-card h3 { position: relative; z-index: 1; margin-top: 28px; font-size: 22px; }
+    .challenge-card p { position: relative; z-index: 1; margin-top: 13px; color: var(--muted); font-size: 13px; line-height: 1.78; }
+    .challenge-proof {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      margin-top: 22px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      color: #c4f7ec;
+      background: rgba(36,214,182,.09);
+      font-size: 10px;
+      font-weight: 760;
+    }
+    .innovation-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .innovation-card {
+      min-height: 235px;
+      padding: 24px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 14px;
+      background: rgba(255,255,255,.045);
+    }
+    .innovation-card:nth-child(1) { background: linear-gradient(135deg, rgba(36,214,182,.11), rgba(255,255,255,.04)); }
+    .innovation-card:nth-child(4) { background: linear-gradient(135deg, rgba(255,191,77,.09), rgba(255,255,255,.04)); }
+    .innovation-card small { color: #75879b; font-size: 10px; font-weight: 850; letter-spacing: .12em; }
+    .innovation-card h3 { margin-top: 21px; font-size: 21px; }
+    .innovation-card p { margin-top: 12px; color: var(--muted); font-size: 13px; line-height: 1.78; }
+    .boundary-stage {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 18px;
+      background: rgba(14,19,28,.78);
+      box-shadow: 0 24px 70px rgba(0,0,0,.22);
+    }
+    .boundary-column { padding: 28px; }
+    .boundary-column + .boundary-column { border-left: 1px solid rgba(255,255,255,.10); }
+    .boundary-kicker { color: #77889b; font-size: 10px; font-weight: 850; letter-spacing: .12em; }
+    .boundary-value { margin-top: 18px; color: var(--teal); font-size: 52px; line-height: 1; font-weight: 950; letter-spacing: -.04em; }
+    .boundary-column.caution .boundary-value { color: var(--amber); }
+    .boundary-column h3 { margin-top: 10px; font-size: 20px; }
+    .boundary-column p { margin-top: 13px; color: var(--muted); font-size: 13px; line-height: 1.75; }
+    .boundary-points { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 22px; }
+    .boundary-point { padding: 11px; border-radius: 9px; background: rgba(255,255,255,.045); }
+    .boundary-point b { display: block; font-size: 16px; }
+    .boundary-point span { display: block; margin-top: 4px; color: #748599; font-size: 9px; }
+    .boundary-note {
+      padding: 15px 28px;
+      border-top: 1px solid rgba(255,255,255,.09);
+      color: #8292a5;
+      background: rgba(255,255,255,.025);
+      font-size: 10px;
+      line-height: 1.7;
+    }
+    .js .reveal-item {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity .65s ease, transform .65s cubic-bezier(.2,.7,.2,1);
+    }
+    .js .reveal-item.in-view { opacity: 1; transform: none; }
+    .count-up { font-variant-numeric: tabular-nums; }
 
     section.band { padding: 72px 0; border-top: 1px solid rgba(255,255,255,.08); }
     .section-head {
@@ -629,26 +877,61 @@
       h1 { font-size: 46px; }
       h2 { font-size: 32px; }
       .hero-grid, .admin-layout { grid-template-columns: 1fr; min-height: auto; }
-      .visual-stage { min-height: 420px; }
+      .visual-stage { min-height: auto; width: min(100%, 720px); margin: 0 auto; }
       .metric-grid, .feature-grid, .data-grid, .pipeline, .architecture-diagram { grid-template-columns: repeat(2, 1fr); }
       .architecture-diagram::before, .arch-zone::after { display: none; }
       .timeline-row { grid-template-columns: 1fr; }
       .badge-row { justify-content: flex-start; }
       .signal-card:nth-child(n) { --signal-x: 0px; }
+      .hero-stat-ribbon { grid-template-columns: repeat(3, 1fr); }
+      .challenge-grid { grid-template-columns: repeat(2, 1fr); }
+      .challenge-card:last-child { grid-column: 1 / -1; }
+      .boundary-stage { grid-template-columns: 1fr; }
+      .boundary-column + .boundary-column { border-left: 0; border-top: 1px solid rgba(255,255,255,.10); }
     }
     @media (max-width: 720px) {
       h1 { font-size: 36px; }
       h2 { font-size: 28px; }
       .shell { width: min(100% - 28px, 1180px); }
-      .topbar-inner { align-items: flex-start; flex-direction: column; padding: 12px 0; }
-      .nav { justify-content: flex-start; }
+      .topbar-inner { align-items: center; flex-direction: row; padding: 10px 0; }
+      .brand > span:last-child { display: none; }
+      .nav { flex: 1; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+      .nav::-webkit-scrollbar { display: none; }
+      .nav a { padding: 8px; font-size: 12px; }
       .hero { padding: 46px 0 44px; min-height: auto; }
       .hero-copy { font-size: 16px; }
       .metric-grid, .feature-grid, .data-grid, .pipeline, .architecture-diagram, .hero-metrics { grid-template-columns: 1fr; }
+      .demo-window .hero-metrics { grid-template-columns: repeat(2, 1fr); }
       .arch-zone { min-height: auto; }
       .arch-parallel { grid-template-columns: 1fr; }
       .section-head { display: block; }
       .section-head p { margin-top: 12px; }
+      .demo-window-body { padding: 13px; }
+      .demo-flow { grid-template-columns: repeat(2, 1fr); }
+      .demo-flow span:nth-child(2)::after { display: none; }
+      .demo-result { grid-template-columns: 26px 1fr; }
+      .demo-score { grid-column: 2; }
+      .hero-stat-ribbon { grid-template-columns: repeat(2, 1fr); }
+      .hero-stat { border-bottom: 1px solid rgba(255,255,255,.08); }
+      .hero-stat:nth-child(2n) { border-right: 0; }
+      .hero-stat:last-child { grid-column: 1 / -1; border-bottom: 0; }
+      .challenge-grid, .innovation-grid { grid-template-columns: 1fr; }
+      .challenge-card:last-child { grid-column: auto; }
+      .boundary-column { padding: 22px; }
+      .boundary-value { font-size: 44px; }
+      .boundary-points { grid-template-columns: 1fr; }
+      .boundary-note { padding: 14px 22px; }
+      .access-panel { border-radius: 18px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+      .js .reveal-item { opacity: 1; transform: none; }
     }
   </style>
 </head>
@@ -673,6 +956,7 @@
   </section>
 
   <div class="protected-shell">
+    <div id="scrollProgress" class="scroll-progress" aria-hidden="true"></div>
     <canvas id="heroCanvas" class="page-canvas" aria-hidden="true"></canvas>
     <header class="topbar">
       <div class="shell topbar-inner">
@@ -681,68 +965,110 @@
           <span>保险合规智能检索</span>
         </a>
         <nav class="nav">
+          <a href="#challenge">背景</a>
           <a href="#metrics">指标</a>
-          <a href="#capability">能力</a>
           <a href="#architecture">架构</a>
+          <a href="#innovation">创新</a>
           <a href="#evolution">迭代</a>
-          <a href="/admin">管理后台</a>
+          <a href="/app">管理后台</a>
           <button class="ghost nav-lock" onclick="clearAccessKey()">锁定</button>
         </nav>
       </div>
     </header>
 
     <main id="top">
-      <section class="hero">
+      <section class="hero" data-section="top">
         <div class="shell hero-grid">
           <div>
-            <div class="eyebrow"><span class="pulse"></span> v46 稳定方案 · 公网演示版</div>
-            <h1>保险合规智能检索展示台</h1>
+            <div class="eyebrow"><span class="pulse"></span> Insurance Compliance Intelligence · v46</div>
+            <h1>让每一句保险话术，<span class="hero-title-accent">都能找到监管依据</span></h1>
             <p class="hero-copy">
-              面向保险营销话术审核，把处罚案例、风险标签和监管原文组织成可解释的召回链路。首页只讲清项目能力与效果，真实的 200 条测试集召回进入管理后台验证。
+              面向保险营销话术与宣传材料，把风险识别、案例召回、证据引用和整改建议组织成一条可验证的合规链路。首页讲清项目价值，管理后台承接真实测试与逐条复核。
             </p>
             <div class="hero-actions">
-              <a href="/admin"><button>进入管理后台</button></a>
-              <a href="#metrics"><button class="secondary">查看效果指标</button></a>
-              <a href="#architecture"><button class="ghost">查看技术链路</button></a>
+              <a href="/app"><button>进入管理后台 →</button></a>
+              <a href="#architecture"><button class="secondary">查看技术架构</button></a>
+              <a href="#challenge"><button class="ghost">了解项目全景</button></a>
             </div>
             <div class="hero-note">
               <span>500 条金选处罚案例</span>
-              <span>27 类风险标签</span>
-              <span>200 条封闭测试集</span>
+              <span>9,999 份处罚原文语料</span>
+              <span>27 类保险营销风险</span>
             </div>
           </div>
 
           <div class="visual-stage" aria-label="检索链路视觉展示">
-            <article class="signal-card">
-              <h3>话术输入</h3>
-              <small>保本保息、返佣赠礼、弱化保险属性、夸大收益等营销审核场景。</small>
-            </article>
-            <article class="signal-card">
-              <h3>多路召回</h3>
-              <small>BGE-M3、BM25、字符 TF-IDF、事实单元和风险词典同步召回。</small>
-            </article>
-            <article class="signal-card">
-              <h3>结构化重排</h3>
-              <small>风险画像、证据片段、训练近邻、案例查询画像共同排序。</small>
-            </article>
-            <article class="signal-card">
-              <h3>可解释输出</h3>
-              <small>返回风险标签、相似案例、召回理由、证据片段和整改建议。</small>
-            </article>
-            <div class="hero-metrics">
-              <div class="mini-metric"><b id="heroRecall5">84.17%</b><span>valid120 Recall@5</span></div>
-              <div class="mini-metric"><b id="heroRecall10">90.83%</b><span>valid120 Recall@10</span></div>
-              <div class="mini-metric"><b id="heroMrr">0.6743</b><span>MRR 排序质量</span></div>
-              <div class="mini-metric"><b id="heroRisk">92.5%</b><span>风险类型准确率</span></div>
+            <div class="demo-window">
+              <div class="demo-window-bar">
+                <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span>COMPLIANCE / AUDIT TRACE</span>
+                <span class="demo-live">LIVE</span>
+              </div>
+              <div class="demo-window-body">
+                <div class="demo-query">
+                  <div class="demo-label">待审查营销话术</div>
+                  <p>“这款产品保本保息，收益比银行高，今天签单还可以获赠体检服务。”</p>
+                  <div class="risk-chips"><span>承诺收益</span><span>销售误导</span><span>合同外利益</span></div>
+                </div>
+                <div class="demo-flow" aria-label="检索处理链路"><span>风险理解</span><span>多路召回</span><span>证据重排</span><span>合规输出</span></div>
+                <div class="demo-label">TOP CASES / EVIDENCE</div>
+                <div class="demo-result-list">
+                  <div class="demo-result"><span class="demo-rank">01</span><div><strong>承诺固定收益处罚案</strong><small>风险画像 · 原文事实 · 话术指纹</small></div><span class="demo-score">0.92</span></div>
+                  <div class="demo-result"><span class="demo-rank">02</span><div><strong>赠送合同外利益处罚案</strong><small>促销场景 · 合同外利益</small></div><span class="demo-score">0.86</span></div>
+                  <div class="demo-result"><span class="demo-rank">03</span><div><strong>夸大收益与诱导投保案</strong><small>收益承诺 · 限时诱导</small></div><span class="demo-score">0.81</span></div>
+                </div>
+                <div class="hero-metrics">
+                  <div class="mini-metric"><b id="heroRecall5" class="count-up">84.17%</b><span>valid120 Recall@5</span></div>
+                  <div class="mini-metric"><b id="heroRecall10" class="count-up">90.83%</b><span>valid120 Recall@10</span></div>
+                  <div class="mini-metric"><b id="heroMrr" class="count-up">0.6743</b><span>MRR 排序质量</span></div>
+                  <div class="mini-metric"><b id="heroRisk" class="count-up">92.5%</b><span>风险类型准确率</span></div>
+                </div>
+              </div>
             </div>
+          </div>
+        </div>
+        <div class="shell hero-stat-ribbon" aria-label="项目数据资产">
+          <div class="hero-stat"><b class="count-up">500</b><span>金选处罚案例<br>精确返回 case_id</span></div>
+          <div class="hero-stat"><b class="count-up">9,999</b><span>可扩展处罚原文<br>补足结构化摘要</span></div>
+          <div class="hero-stat"><b class="count-up">27</b><span>保险营销风险<br>统一语义边界</span></div>
+          <div class="hero-stat"><b class="count-up">46</b><span>版本迭代<br>实验过程可追溯</span></div>
+          <div class="hero-stat"><b>300 / 200</b><span>标注查询 / 测试题<br>训练与交付分离</span></div>
+        </div>
+      </section>
+
+      <section id="challenge" class="band" data-section="challenge">
+        <div class="shell">
+          <div class="section-head">
+            <div><div class="section-index">01 / Background &amp; Challenge</div><h2>真正的难点，不是搜到关键词</h2></div>
+            <p>系统需要同时理解销售人员怎么说、监管规则如何定义，以及处罚案例中究竟发生了什么。</p>
+          </div>
+          <div class="challenge-grid">
+            <article class="challenge-card" data-no="01">
+              <small>LANGUAGE GAP</small>
+              <h3>表达鸿沟</h3>
+              <p>“返钱、保本、内部名额”不会直接写成监管标签。营销语言必须先翻译为承诺收益、销售误导、合同外利益等规范表达。</p>
+              <span class="challenge-proof">Query Expansion + 风险语义归一</span>
+            </article>
+            <article class="challenge-card" data-no="02">
+              <small>RANKING GAP</small>
+              <h3>排序鸿沟</h3>
+              <p>风险方向正确，不等于具体案例正确。同一风险下可能存在数十个处罚案例，真正困难的是 case_id 的前排精排。</p>
+              <span class="challenge-proof">Top100 + 多证据结构化重排</span>
+            </article>
+            <article class="challenge-card" data-no="03">
+              <small>TRUST GAP</small>
+              <h3>可信鸿沟</h3>
+              <p>合规结论不仅要返回答案，还要说明命中了什么风险、引用哪段处罚事实、为什么召回，以及如何进入人工复核。</p>
+              <span class="challenge-proof">证据链 + 评测纪律 + 版本快照</span>
+            </article>
           </div>
         </div>
       </section>
 
-      <section id="metrics" class="band">
+      <section id="metrics" class="band" data-section="metrics">
         <div class="shell">
           <div class="section-head">
-            <h2>核心指标</h2>
+            <div><div class="section-index">02 / Results at a Glance</div><h2>核心指标</h2></div>
             <p id="metricSource">展示 v46 在 valid120 上的稳定指标。若后端最新评测文件无效，页面会自动回退到固化的有效指标。</p>
           </div>
           <div id="scoreMetrics" class="metric-grid"></div>
@@ -750,41 +1076,10 @@
         </div>
       </section>
 
-      <section id="capability" class="band">
+      <section id="architecture" class="band" data-section="architecture">
         <div class="shell">
           <div class="section-head">
-            <h2>能力矩阵</h2>
-            <p>介绍页聚焦能力表达，管理后台承接实际验证。这样评审先看价值，再进入后台看每条召回结果。</p>
-          </div>
-          <div class="feature-grid">
-            <article class="feature-card">
-              <span class="kicker">Business</span>
-              <h3>覆盖保险营销风险</h3>
-              <p>面向收益承诺、合同外利益、虚假宣传、隐瞒重要信息、弱化保险属性等高频处罚场景。</p>
-            </article>
-            <article class="feature-card">
-              <span class="kicker">Retrieval</span>
-              <h3>混合召回而非单一路径</h3>
-              <p>语义、关键词、字符、事实单元和风险词典并行召回，兼顾监管语言和营销话术表达差异。</p>
-            </article>
-            <article class="feature-card">
-              <span class="kicker">Explain</span>
-              <h3>结果可追溯</h3>
-              <p>每条召回结果都保留风险标签、相似原因、处罚案例和证据片段，便于解释与复核。</p>
-            </article>
-            <article class="feature-card">
-              <span class="kicker">Operate</span>
-              <h3>后台可验证</h3>
-              <p>默认进入 200 条测试集召回页，支持搜索、ID 定位、分页、逐条运行召回和查看整改建议。</p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section id="architecture" class="band">
-        <div class="shell">
-          <div class="section-head">
-            <h2>技术链路</h2>
+            <div><div class="section-index">03 / System Architecture</div><h2>技术链路</h2></div>
             <p>当前方案把“找得到”和“说得清”放在同一条链路里处理，避免只看文本相似导致的误召回。</p>
           </div>
           <div class="architecture-diagram" aria-label="保险合规智能检索核心架构图">
@@ -867,10 +1162,25 @@
         </div>
       </section>
 
-      <section id="evolution" class="band">
+      <section id="innovation" class="band" data-section="innovation">
         <div class="shell">
           <div class="section-head">
-            <h2>迭代路径</h2>
+            <div><div class="section-index">04 / Innovation Highlights</div><h2>从“相似文本”，走向“相似事实”</h2></div>
+            <p>创新不在堆叠模型，而在让风险、事实、证据与监督信号各司其职，并且能够通过实验验证真实贡献。</p>
+          </div>
+          <div class="innovation-grid">
+            <article class="innovation-card"><small>01 / RISK SEMANTIC HUB</small><h3>风险语义中枢</h3><p>27 类官方风险融合别名、等价风险、业务触发词与误伤过滤；内部检索允许更宽，最终输出收敛到主要风险。</p></article>
+            <article class="innovation-card"><small>02 / CASE MULTI-VIEW</small><h3>案例多视图画像</h3><p>一个案例不再只有摘要，而是由产品、渠道、违法动作、风险侧面、事实指纹、原文证据和法规依据共同描述。</p></article>
+            <article class="innovation-card"><small>03 / EVIDENCE FUSION</small><h3>让证据参与排序</h3><p>原文事实、事实单元和多来源证据不只用于展示，而是直接影响 Top100 候选的前后位置。</p></article>
+            <article class="innovation-card"><small>04 / TRUSTED EVALUATION</small><h3>拒绝不可信高分</h3><p>训练、验证与封存测试采用不同使用权限，每次实验保留配置与指标，避免把答案记忆误认为模型能力。</p></article>
+          </div>
+        </div>
+      </section>
+
+      <section id="evolution" class="band" data-section="evolution">
+        <div class="shell">
+          <div class="section-head">
+            <div><div class="section-index">05 / Experiment Evolution</div><h2>迭代路径</h2></div>
             <p>从本地基线到 v46 稳定方案，重点不是堆功能，而是不断识别可泛化信号和过拟合信号。</p>
           </div>
           <div class="timeline">
@@ -910,14 +1220,41 @@
         </div>
       </section>
 
-      <section id="admin-entry" class="band">
+      <section id="boundary" class="band" data-section="boundary">
+        <div class="shell">
+          <div class="section-head">
+            <div><div class="section-index">06 / Achievement &amp; Boundary</div><h2>成绩要亮出来，边界也要讲清楚</h2></div>
+            <p>v46 证明同分布监督知识能显著改善排序；封存测试则帮助我们定位未知案例分布下的下一阶段目标。</p>
+          </div>
+          <div class="boundary-stage">
+            <div class="boundary-column">
+              <div class="boundary-kicker">VALID120 / DEVELOPMENT DISTRIBUTION</div>
+              <div class="boundary-value count-up">84.17%</div>
+              <h3>同分布案例 Recall@5</h3>
+              <p>固定 train180 / valid120 边界后，训练近邻、案例画像与结构化重排显著提升前排排序。</p>
+              <div class="boundary-points"><div class="boundary-point"><b class="count-up">90.83%</b><span>Recall@10</span></div><div class="boundary-point"><b class="count-up">0.6743</b><span>MRR</span></div><div class="boundary-point"><b class="count-up">78.33%</b><span>Joint@5</span></div></div>
+            </div>
+            <div class="boundary-column caution">
+              <div class="boundary-kicker">SEALED TEST / DISTRIBUTION SHIFT</div>
+              <div class="boundary-value count-up">58.48%</div>
+              <h3>风险识别仍具迁移能力</h3>
+              <p>新分布中风险方向仍相对稳定，但具体 case_id 排序承受明显迁移压力，成为下一阶段的核心攻关点。</p>
+              <div class="boundary-points"><div class="boundary-point"><b class="count-up">82.10%</b><span>Risk Recall</span></div><div class="boundary-point"><b class="count-up">1.00%</b><span>Case Recall@5</span></div><div class="boundary-point"><b>2 / 200</b><span>案例分布重叠</span></div></div>
+            </div>
+            <div class="boundary-note" style="grid-column:1 / -1">口径说明：Valid120 中 119 / 120 条查询至少有一个目标案例曾在 train180 出现；Sealed Test 仅 2 / 200 条存在这种重叠。两组指标分别展示同分布监督迁移与未知案例偏好分布，不作混合宣传。</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="admin-entry" class="band" data-section="admin-entry">
         <div class="shell admin-layout">
           <article class="admin-card">
-            <div class="eyebrow"><span class="pulse"></span> 从介绍页进入真实后台</div>
-            <h2>后台默认就是 200 条测试集召回</h2>
+            <div class="section-index">07 / Admin Console</div>
+            <div class="eyebrow"><span class="pulse"></span> 从项目介绍进入真实验证</div>
+            <h2>管理后台承接 200 条测试集召回</h2>
             <p>首页负责呈现项目价值和技术亮点；后台负责真实操作，包括测试集分页、搜索、ID 定位、逐条召回、风险标签、相似案例、召回原因和整改建议。</p>
             <div class="admin-actions">
-              <a href="/admin"><button>打开管理后台</button></a>
+              <a href="/app"><button>打开管理后台 →</button></a>
               <a href="#metrics"><button class="ghost">回看指标</button></a>
             </div>
           </article>
@@ -943,11 +1280,13 @@
     </main>
 
     <footer class="footer">
-      <div class="shell">保险合规智能检索展示台 · 公网演示受访问密钥保护</div>
+      <div class="shell">保险合规智能检索 · 风险识别 · 案例召回 · 证据解释 · 管理后台验证</div>
     </footer>
   </div>
 
   <script>
+    document.documentElement.classList.add('js');
+
     const defaults = {
       dataDir: '测试集/配套数据',
       v46: {
@@ -969,6 +1308,9 @@
     const accessStorageKey = 'insuranceComplianceAccessKey';
     let accessKey = readStoredAccessKey();
     let heroSceneStarted = false;
+    let presentationMotionStarted = false;
+    let numberObserver = null;
+    const animatedNumbers = new WeakSet();
 
     function readStoredAccessKey() {
       return localStorage.getItem(accessStorageKey) || sessionStorage.getItem(accessStorageKey) || '';
@@ -999,11 +1341,27 @@
       if (message) setAccessMessage(message);
     }
 
+    function restoreHashScroll() {
+      if (!window.location.hash || window.location.hash.length <= 1) return;
+      let targetId = window.location.hash.slice(1);
+      try {
+        targetId = decodeURIComponent(targetId);
+      } catch (error) {
+        // Keep the raw hash when decoding fails.
+      }
+      const target = document.getElementById(targetId);
+      if (target) target.scrollIntoView({block: 'start'});
+    }
+
     function openAccess() {
       document.body.classList.add('access-open');
       document.body.classList.remove('access-locked');
       setAccessMessage('');
-      requestAnimationFrame(startHeroScene);
+      requestAnimationFrame(() => {
+        startHeroScene();
+        initPresentationMotion();
+        restoreHashScroll();
+      });
     }
 
     async function initializeAccess() {
@@ -1011,8 +1369,8 @@
         const res = await fetch('/api/access/status', {credentials: 'same-origin', headers: accessHeaders()});
         const data = await res.json();
         if (!data.required || data.authenticated) {
-          openAccess();
           await loadOverview();
+          openAccess();
         } else {
           lockAccess();
           document.getElementById('accessKeyInput')?.focus();
@@ -1042,8 +1400,8 @@
         if (!res.ok) throw new Error(data.detail || '访问密钥不正确');
         accessKey = key;
         storeAccessKey(key);
-        openAccess();
         await loadOverview();
+        openAccess();
       } catch (error) {
         clearStoredAccessKey();
         accessKey = '';
@@ -1130,14 +1488,15 @@
         dataCard(imported.chunks || 212, '证据片段', '支撑召回解释。'),
         dataCard(imported.graph_edges || 1199, '知识边', '关联风险、机构和案例。')
       ].join('');
+      observeNumberElements();
     }
 
     function metricCard(label, value, note, tone) {
-      return `<article class="metric-card ${tone || ''}"><div class="metric-value">${escapeHtml(value)}</div><div class="metric-label">${escapeHtml(label)}</div><div class="metric-note">${escapeHtml(note)}</div></article>`;
+      return `<article class="metric-card ${tone || ''}"><div class="metric-value count-up">${escapeHtml(value)}</div><div class="metric-label">${escapeHtml(label)}</div><div class="metric-note">${escapeHtml(note)}</div></article>`;
     }
 
     function dataCard(value, label, note) {
-      return `<article class="data-card"><b>${escapeHtml(value)}</b><h3>${escapeHtml(label)}</h3><p>${escapeHtml(note)}</p></article>`;
+      return `<article class="data-card"><b class="count-up">${escapeHtml(value)}</b><h3>${escapeHtml(label)}</h3><p>${escapeHtml(note)}</p></article>`;
     }
 
     function setText(id, value) {
@@ -1159,6 +1518,97 @@
       return String(value ?? '').replace(/[&<>"']/g, char => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[char]));
+    }
+
+    function initPresentationMotion() {
+      if (presentationMotionStarted) {
+        observeNumberElements();
+        updatePresentationScroll();
+        return;
+      }
+      presentationMotionStarted = true;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const revealTargets = document.querySelectorAll(
+        '.section-head, .challenge-card, .metric-card, .data-card, .arch-zone, .step-card, .innovation-card, .timeline-row, .boundary-stage, .admin-card, .admin-list, .hero-stat-ribbon'
+      );
+      revealTargets.forEach(target => target.classList.add('reveal-item'));
+      if ('IntersectionObserver' in window && !reducedMotion) {
+        const revealObserver = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('in-view');
+            revealObserver.unobserve(entry.target);
+          });
+        }, {threshold: .1, rootMargin: '0px 0px -7% 0px'});
+        revealTargets.forEach(target => revealObserver.observe(target));
+      } else {
+        revealTargets.forEach(target => target.classList.add('in-view'));
+      }
+
+      if ('IntersectionObserver' in window) {
+        numberObserver = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            animateNumericText(entry.target, reducedMotion);
+            numberObserver.unobserve(entry.target);
+          });
+        }, {threshold: .45});
+      }
+      observeNumberElements();
+      updatePresentationScroll();
+      window.addEventListener('scroll', updatePresentationScroll, {passive: true});
+    }
+
+    function observeNumberElements() {
+      if (!numberObserver) return;
+      document.querySelectorAll('.count-up').forEach(element => {
+        if (!animatedNumbers.has(element)) numberObserver.observe(element);
+      });
+    }
+
+    function animateNumericText(element, reducedMotion = false) {
+      if (animatedNumbers.has(element)) return;
+      const finalText = (element.textContent || '').trim();
+      const numericText = finalText.replace(/,/g, '').replace('%', '');
+      const target = Number(numericText);
+      if (!Number.isFinite(target)) return;
+      animatedNumbers.add(element);
+      if (reducedMotion) return;
+      const decimals = (numericText.split('.')[1] || '').length;
+      const suffix = finalText.includes('%') ? '%' : '';
+      const useGrouping = finalText.includes(',');
+      const startedAt = performance.now();
+      const duration = 900;
+      const format = value => {
+        const options = {minimumFractionDigits: decimals, maximumFractionDigits: decimals, useGrouping};
+        return new Intl.NumberFormat('zh-CN', options).format(value) + suffix;
+      };
+      element.textContent = format(0);
+      const frame = now => {
+        const progress = Math.min(1, (now - startedAt) / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        element.textContent = format(target * eased);
+        if (progress < 1) requestAnimationFrame(frame);
+        else element.textContent = finalText;
+      };
+      requestAnimationFrame(frame);
+    }
+
+    function updatePresentationScroll() {
+      const root = document.documentElement;
+      const maxScroll = Math.max(1, root.scrollHeight - window.innerHeight);
+      const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      const progressBar = document.getElementById('scrollProgress');
+      if (progressBar) progressBar.style.transform = `scaleX(${progress})`;
+
+      const probe = window.scrollY + Math.min(window.innerHeight * .38, 340);
+      let currentId = '';
+      document.querySelectorAll('section[data-section]').forEach(section => {
+        if (section.offsetTop <= probe) currentId = section.id || section.dataset.section || '';
+      });
+      document.querySelectorAll('.nav a[href^="#"]').forEach(link => {
+        link.classList.toggle('active', link.getAttribute('href') === `#${currentId}`);
+      });
     }
 
     function startHeroScene() {

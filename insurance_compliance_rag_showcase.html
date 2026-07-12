@@ -1,0 +1,2014 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07181d">
+  <meta name="description" content="保险监管处罚案例知识库与合规审查智能匹配项目宣传 H5：背景、挑战、架构、技术、实验演进与成果。">
+  <title>保险合规智能检索｜项目全景</title>
+  <style>
+    :root {
+      --bg: #f2f1eb;
+      --paper: #fbfaf6;
+      --paper-strong: #ffffff;
+      --ink: #102125;
+      --muted: #667479;
+      --faint: #8d989b;
+      --line: rgba(16, 33, 37, .12);
+      --line-strong: rgba(16, 33, 37, .22);
+      --night: #07181d;
+      --night-2: #0d282d;
+      --night-3: #14363b;
+      --cyan: #00a99f;
+      --cyan-soft: #ccefeb;
+      --blue: #5368ff;
+      --blue-soft: #e7eaff;
+      --amber: #e7a336;
+      --amber-soft: #faedcf;
+      --rose: #d96871;
+      --rose-soft: #f7dfe1;
+      --shadow: 0 24px 70px rgba(7, 24, 29, .10);
+      --shadow-soft: 0 14px 36px rgba(7, 24, 29, .07);
+      --radius-xl: 34px;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --max: 1180px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 88px;
+      background: var(--bg);
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 7%, rgba(0, 169, 159, .08), transparent 28rem),
+        radial-gradient(circle at 88% 22%, rgba(83, 104, 255, .06), transparent 32rem),
+        var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    img { max-width: 100%; display: block; }
+
+    ::selection {
+      color: #fff;
+      background: var(--cyan);
+    }
+
+    .skip-link {
+      position: fixed;
+      left: 18px;
+      top: -80px;
+      z-index: 1000;
+      padding: 12px 16px;
+      border-radius: 12px;
+      color: #fff;
+      background: var(--night);
+      transition: top .2s ease;
+    }
+
+    .skip-link:focus { top: 18px; }
+
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 1001;
+      width: 100%;
+      height: 3px;
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+      background: linear-gradient(90deg, var(--cyan), #57d8cf, var(--blue));
+    }
+
+    .container {
+      width: min(calc(100% - 48px), var(--max));
+      margin-inline: auto;
+    }
+
+    .site-nav {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      width: min(calc(100% - 32px), 1240px);
+      min-height: 62px;
+      padding: 10px 12px 10px 18px;
+      transform: translateX(-50%);
+      border: 1px solid rgba(255, 255, 255, .58);
+      border-radius: 18px;
+      background: rgba(248, 248, 244, .82);
+      box-shadow: 0 12px 40px rgba(7, 24, 29, .10);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      flex: 0 0 auto;
+      font-size: 14px;
+      font-weight: 760;
+      letter-spacing: .02em;
+    }
+
+    .brand-mark {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      color: #fff;
+      background: var(--night);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12);
+    }
+
+    .brand-mark::before,
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      background: var(--cyan);
+    }
+
+    .brand-mark::before { width: 16px; height: 5px; transform: rotate(45deg); }
+    .brand-mark::after { width: 5px; height: 16px; transform: rotate(45deg); }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .nav-links a {
+      position: relative;
+      padding: 10px 11px;
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 650;
+      white-space: nowrap;
+      transition: color .2s ease, background .2s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--ink);
+      background: rgba(16, 33, 37, .06);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+
+    .nav-note {
+      color: var(--faint);
+      font-size: 11px;
+      font-weight: 650;
+    }
+
+    .icon-button,
+    .menu-button {
+      display: inline-grid;
+      place-items: center;
+      min-width: 38px;
+      height: 38px;
+      padding: 0 11px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: rgba(255, 255, 255, .7);
+      cursor: pointer;
+      transition: transform .2s ease, border-color .2s ease, background .2s ease;
+    }
+
+    .icon-button:hover,
+    .menu-button:hover {
+      transform: translateY(-1px);
+      border-color: var(--line-strong);
+      background: #fff;
+    }
+
+    .menu-button { display: none; }
+
+    .hero {
+      position: relative;
+      display: grid;
+      align-items: center;
+      min-height: 100svh;
+      padding: 132px 0 72px;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: .45;
+      background-image:
+        linear-gradient(rgba(16, 33, 37, .05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(16, 33, 37, .05) 1px, transparent 1px);
+      background-size: 72px 72px;
+      mask-image: linear-gradient(to bottom, #000 0%, transparent 82%);
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 82%);
+    }
+
+    .hero-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.03fr) minmax(430px, .97fr);
+      gap: clamp(42px, 7vw, 88px);
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 24px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 780;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--cyan);
+      box-shadow: 0 0 0 6px rgba(0, 169, 159, .12);
+    }
+
+    h1, h2, h3, p { margin: 0; }
+
+    h1 {
+      max-width: 740px;
+      font-size: clamp(50px, 6.2vw, 84px);
+      line-height: .99;
+      letter-spacing: -.055em;
+      font-weight: 820;
+    }
+
+    .hero-accent {
+      display: block;
+      color: var(--cyan);
+    }
+
+    .hero-lead {
+      max-width: 670px;
+      margin-top: 28px;
+      color: var(--muted);
+      font-size: clamp(17px, 1.7vw, 21px);
+      line-height: 1.8;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 34px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 50px;
+      padding: 0 20px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 750;
+      transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+
+    .button.primary {
+      color: #fff;
+      border-color: var(--night);
+      background: var(--night);
+      box-shadow: 0 12px 30px rgba(7, 24, 29, .18);
+    }
+
+    .button.secondary { background: rgba(255, 255, 255, .58); }
+
+    .button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(7, 24, 29, .14);
+    }
+
+    .hero-footnote {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-top: 30px;
+      color: var(--faint);
+      font-size: 12px;
+      font-weight: 620;
+    }
+
+    .hero-footnote span::before {
+      content: "";
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      margin-right: 8px;
+      border-radius: 99px;
+      vertical-align: 2px;
+      background: currentColor;
+    }
+
+    .demo-shell {
+      position: relative;
+      padding: 16px;
+      border: 1px solid rgba(255, 255, 255, .13);
+      border-radius: 30px;
+      color: #eaf3f3;
+      background:
+        radial-gradient(circle at 86% 5%, rgba(0, 169, 159, .28), transparent 13rem),
+        linear-gradient(150deg, var(--night-2), var(--night));
+      box-shadow: 0 40px 90px rgba(7, 24, 29, .24);
+      transform: perspective(1200px) rotateY(-2deg) rotateX(1deg);
+    }
+
+    .demo-shell::before {
+      content: "";
+      position: absolute;
+      inset: 22px -22px -22px 24px;
+      z-index: -1;
+      border-radius: 30px;
+      border: 1px solid rgba(0, 169, 159, .20);
+    }
+
+    .window-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 40px;
+      padding: 0 8px 10px;
+      color: #9fb2b5;
+      font-size: 11px;
+      font-weight: 680;
+    }
+
+    .window-dots { display: flex; gap: 6px; }
+    .window-dots i { width: 7px; height: 7px; border-radius: 99px; background: rgba(255,255,255,.2); }
+    .window-dots i:first-child { background: var(--cyan); }
+
+    .query-panel {
+      padding: 20px;
+      border: 1px solid rgba(255, 255, 255, .10);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, .055);
+    }
+
+    .query-label,
+    .result-label {
+      color: #87a1a5;
+      font-size: 10px;
+      font-weight: 780;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    .query-text {
+      margin-top: 11px;
+      color: #f5fbfb;
+      font-size: 16px;
+      line-height: 1.65;
+      font-weight: 650;
+    }
+
+    .risk-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 16px;
+    }
+
+    .risk-chip {
+      padding: 7px 10px;
+      border-radius: 999px;
+      color: #bdf8f3;
+      background: rgba(0, 169, 159, .16);
+      font-size: 11px;
+      font-weight: 720;
+    }
+
+    .micro-flow {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 12px 0;
+    }
+
+    .micro-step {
+      position: relative;
+      padding: 9px 4px;
+      border-radius: 9px;
+      color: #9fb2b5;
+      background: rgba(255, 255, 255, .04);
+      font-size: 9px;
+      font-weight: 720;
+      text-align: center;
+    }
+
+    .micro-step:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      right: -6px;
+      z-index: 1;
+      width: 6px;
+      height: 1px;
+      background: rgba(255,255,255,.22);
+    }
+
+    .result-list { display: grid; gap: 8px; margin-top: 10px; }
+
+    .result-item {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px;
+      border-radius: 13px;
+      background: rgba(255,255,255,.055);
+    }
+
+    .rank {
+      display: grid;
+      place-items: center;
+      width: 29px;
+      height: 29px;
+      border-radius: 9px;
+      color: var(--night);
+      background: var(--cyan);
+      font-size: 11px;
+      font-weight: 850;
+    }
+
+    .case-name { font-size: 12px; font-weight: 760; }
+    .case-hint { margin-top: 3px; color: #87a1a5; font-size: 10px; }
+    .case-score { color: #bdf8f3; font-size: 12px; font-weight: 800; }
+
+    .data-ribbon {
+      position: relative;
+      z-index: 2;
+      margin-top: -30px;
+    }
+
+    .ribbon-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: rgba(251, 250, 246, .90);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .ribbon-item {
+      min-height: 132px;
+      padding: 26px 24px;
+      border-right: 1px solid var(--line);
+    }
+
+    .ribbon-item:last-child { border-right: 0; }
+    .ribbon-number { font-size: clamp(28px, 3vw, 42px); line-height: 1; font-weight: 830; letter-spacing: -.04em; }
+    .ribbon-number,
+    .timeline-metric strong,
+    .uplift strong,
+    .bar-row-label strong,
+    .outcome-card strong { font-variant-numeric: tabular-nums; }
+    .ribbon-split { color: var(--faint); font-size: .56em; font-weight: 700; vertical-align: .16em; }
+    .ribbon-label { margin-top: 10px; color: var(--muted); font-size: 12px; line-height: 1.5; font-weight: 650; }
+
+    .section {
+      position: relative;
+      padding: clamp(92px, 11vw, 150px) 0;
+    }
+
+    .section.compact { padding-block: clamp(76px, 8vw, 110px); }
+    .section.dark { color: #edf7f7; background: var(--night); }
+    .section.dark + .section.dark { padding-top: 0; }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, .72fr) minmax(340px, .5fr);
+      gap: 48px;
+      align-items: end;
+      margin-bottom: 54px;
+    }
+
+    .section-index {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      color: var(--cyan);
+      font-size: 11px;
+      font-weight: 820;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    .section-index::after {
+      content: "";
+      width: 38px;
+      height: 1px;
+      background: currentColor;
+      opacity: .5;
+    }
+
+    h2 {
+      max-width: 820px;
+      font-size: clamp(36px, 5vw, 64px);
+      line-height: 1.08;
+      letter-spacing: -.045em;
+      font-weight: 820;
+    }
+
+    .section-intro {
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.85;
+    }
+
+    .dark .section-intro { color: #9fb2b5; }
+
+    .challenge-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 18px;
+    }
+
+    .challenge-card {
+      position: relative;
+      min-height: 270px;
+      padding: 28px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: rgba(251, 250, 246, .72);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .challenge-card:nth-child(1),
+    .challenge-card:nth-child(4) { grid-column: span 7; }
+    .challenge-card:nth-child(2),
+    .challenge-card:nth-child(3) { grid-column: span 5; }
+
+    .challenge-card::after {
+      content: attr(data-no);
+      position: absolute;
+      right: 18px;
+      bottom: -20px;
+      color: rgba(16, 33, 37, .055);
+      font-size: 120px;
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: -.08em;
+    }
+
+    .card-kicker {
+      color: var(--cyan);
+      font-size: 11px;
+      font-weight: 820;
+      letter-spacing: .12em;
+    }
+
+    .challenge-card h3,
+    .feature-card h3,
+    .choice-card h3,
+    .outcome-card h3 {
+      margin-top: 22px;
+      font-size: 23px;
+      line-height: 1.25;
+      letter-spacing: -.02em;
+    }
+
+    .challenge-card p,
+    .feature-card p,
+    .choice-card p,
+    .outcome-card p {
+      position: relative;
+      z-index: 1;
+      margin-top: 13px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .challenge-proof {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 24px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      color: var(--ink);
+      background: rgba(16, 33, 37, .055);
+      font-size: 11px;
+      font-weight: 720;
+    }
+
+    .challenge-proof::before { content: "↳"; color: var(--cyan); }
+
+    .arch-stage {
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: var(--radius-xl);
+      background:
+        radial-gradient(circle at 12% 0%, rgba(0, 169, 159, .18), transparent 24rem),
+        linear-gradient(155deg, var(--night-2), #081b20 62%, #071519);
+      box-shadow: 0 35px 80px rgba(0,0,0,.20);
+    }
+
+    .arch-topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 22px 26px;
+      border-bottom: 1px solid rgba(255,255,255,.09);
+      color: #8ca6aa;
+      font-size: 11px;
+      font-weight: 720;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border: 1px solid rgba(0,169,159,.24);
+      border-radius: 99px;
+      color: #a9eae5;
+      background: rgba(0,169,159,.10);
+    }
+
+    .status-pill::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 99px;
+      background: #5ce0d5;
+      box-shadow: 0 0 0 5px rgba(92,224,213,.11);
+    }
+
+    .arch-body { padding: 34px; }
+
+    .arch-flow {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .arch-node {
+      position: relative;
+      min-height: 150px;
+      padding: 20px;
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 18px;
+      color: #eaf3f3;
+      background: rgba(255,255,255,.045);
+      cursor: pointer;
+      text-align: left;
+      transition: transform .25s ease, border-color .25s ease, background .25s ease;
+    }
+
+    .arch-node:not(:last-child)::after {
+      content: "→";
+      position: absolute;
+      top: 50%;
+      right: -12px;
+      z-index: 2;
+      transform: translate(50%, -50%);
+      color: #5ce0d5;
+      font-size: 15px;
+    }
+
+    .arch-node:hover,
+    .arch-node.active {
+      transform: translateY(-5px);
+      border-color: rgba(92,224,213,.50);
+      background: rgba(0,169,159,.11);
+    }
+
+    .arch-node small {
+      display: block;
+      color: #6f8d91;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .12em;
+    }
+
+    .arch-node strong {
+      display: block;
+      margin-top: 16px;
+      font-size: 18px;
+      line-height: 1.25;
+    }
+
+    .arch-node span {
+      display: block;
+      margin-top: 9px;
+      color: #91a7aa;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .arch-detail {
+      display: grid;
+      grid-template-columns: 190px 1fr;
+      gap: 24px;
+      min-height: 112px;
+      margin-top: 18px;
+      padding: 24px;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 18px;
+      background: rgba(0,0,0,.16);
+    }
+
+    .arch-detail-label { color: #6f8d91; font-size: 10px; font-weight: 800; letter-spacing: .12em; }
+    .arch-detail h3 { margin-top: 9px; font-size: 18px; }
+    .arch-detail p { color: #a8bbbd; font-size: 13px; line-height: 1.8; }
+
+    .foundation {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 18px;
+      align-items: center;
+      margin-top: 18px;
+      padding: 18px 22px;
+      border-radius: 16px;
+      color: #9fb2b5;
+      background: rgba(255,255,255,.045);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .foundation strong { color: #eaf3f3; }
+
+    .stack-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .stack-chip {
+      padding: 17px 18px;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 14px;
+      background: rgba(255,255,255,.035);
+    }
+
+    .stack-chip strong { display: block; font-size: 13px; }
+    .stack-chip span { display: block; margin-top: 5px; color: #789397; font-size: 10px; line-height: 1.45; }
+
+    .stack-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+      margin-top: 16px;
+      color: #789397;
+      font-size: 10px;
+      line-height: 1.6;
+    }
+
+    .stack-legend span { display: inline-flex; align-items: center; gap: 8px; }
+    .stack-legend i { width: 22px; height: 1px; background: #5ce0d5; }
+    .stack-legend i.dashed { background: repeating-linear-gradient(90deg, #789397 0 4px, transparent 4px 8px); }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .feature-card {
+      min-height: 300px;
+      padding: 28px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: rgba(251,250,246,.75);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .feature-card.highlight {
+      color: #edf7f7;
+      border-color: transparent;
+      background: var(--night);
+    }
+
+    .feature-card.highlight p { color: #9fb2b5; }
+
+    .feature-icon {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      color: var(--cyan);
+      background: var(--cyan-soft);
+      font-size: 15px;
+      font-weight: 850;
+    }
+
+    .highlight .feature-icon { color: #c5fbf7; background: rgba(0,169,159,.18); }
+
+    .feature-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 20px;
+      padding: 0;
+      list-style: none;
+    }
+
+    .feature-list li {
+      display: flex;
+      gap: 9px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .highlight .feature-list li { color: #9fb2b5; }
+    .feature-list li::before { content: "·"; color: var(--cyan); font-weight: 900; }
+
+    .innovation-wrap {
+      display: grid;
+      grid-template-columns: minmax(300px, .66fr) minmax(0, 1.34fr);
+      gap: 20px;
+    }
+
+    .innovation-lead {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 540px;
+      padding: 34px;
+      border-radius: var(--radius-xl);
+      color: #edf7f7;
+      background:
+        radial-gradient(circle at 80% 14%, rgba(92,224,213,.21), transparent 15rem),
+        var(--night);
+      box-shadow: var(--shadow);
+    }
+
+    .innovation-lead .big-no {
+      color: rgba(255,255,255,.13);
+      font-size: 104px;
+      line-height: .8;
+      font-weight: 900;
+      letter-spacing: -.08em;
+    }
+
+    .innovation-lead h3 {
+      max-width: 350px;
+      font-size: clamp(28px, 3.4vw, 46px);
+      line-height: 1.12;
+      letter-spacing: -.04em;
+    }
+
+    .innovation-lead p { margin-top: 18px; color: #a7babc; font-size: 14px; line-height: 1.85; }
+
+    .innovation-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .innovation-item {
+      min-height: 252px;
+      padding: 28px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: rgba(251,250,246,.74);
+    }
+
+    .innovation-item small { color: var(--cyan); font-size: 10px; font-weight: 850; letter-spacing: .12em; }
+    .innovation-item h3 { margin-top: 20px; font-size: 21px; line-height: 1.3; }
+    .innovation-item p { margin-top: 12px; color: var(--muted); font-size: 13px; line-height: 1.75; }
+
+    .experiment-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 32px;
+    }
+
+    .filter-button {
+      padding: 10px 14px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 999px;
+      color: #91a7aa;
+      background: rgba(255,255,255,.04);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 720;
+      transition: color .2s ease, background .2s ease, border-color .2s ease;
+    }
+
+    .filter-button:hover,
+    .filter-button.active {
+      color: #d7fffc;
+      border-color: rgba(92,224,213,.38);
+      background: rgba(0,169,159,.14);
+    }
+
+    .timeline { position: relative; display: grid; gap: 14px; }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 89px;
+      top: 18px;
+      bottom: 18px;
+      width: 1px;
+      background: linear-gradient(to bottom, var(--cyan), rgba(255,255,255,.10));
+    }
+
+    .timeline-item {
+      position: relative;
+      display: grid;
+      grid-template-columns: 74px minmax(0, 1fr) auto;
+      gap: 32px;
+      align-items: center;
+      min-height: 112px;
+      padding: 18px 22px 18px 0;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 18px;
+      background: rgba(255,255,255,.035);
+      transition: opacity .25s ease, transform .25s ease, border-color .25s ease;
+    }
+
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: 83px;
+      top: 50%;
+      z-index: 2;
+      width: 13px;
+      height: 13px;
+      transform: translateY(-50%);
+      border: 3px solid var(--night);
+      border-radius: 99px;
+      background: var(--cyan);
+      box-shadow: 0 0 0 1px rgba(92,224,213,.45);
+    }
+
+    .timeline-item.hidden { display: none; }
+    .timeline-item:hover { transform: translateX(4px); border-color: rgba(92,224,213,.25); }
+
+    .version {
+      color: #d8f8f5;
+      font-size: 14px;
+      font-weight: 850;
+      text-align: right;
+    }
+
+    .timeline-copy { padding-left: 18px; }
+    .timeline-copy small { color: #6f8d91; font-size: 10px; font-weight: 800; letter-spacing: .11em; }
+    .timeline-copy h3 { margin-top: 7px; font-size: 17px; }
+    .timeline-copy p { margin-top: 6px; color: #91a7aa; font-size: 12px; line-height: 1.65; }
+
+    .timeline-metric {
+      min-width: 118px;
+      padding: 13px 15px;
+      border-radius: 12px;
+      color: #bdf8f3;
+      background: rgba(0,169,159,.11);
+      text-align: right;
+    }
+
+    .timeline-metric strong { display: block; font-size: 18px; }
+    .timeline-metric span { display: block; margin-top: 3px; color: #729095; font-size: 9px; }
+
+    .lessons-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .choice-card {
+      padding: 32px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      background: rgba(251,250,246,.74);
+    }
+
+    .choice-card.negative { background: rgba(255,255,255,.42); }
+    .choice-card h3 { margin-top: 0; }
+    .choice-label { display: inline-flex; padding: 7px 10px; border-radius: 99px; font-size: 10px; font-weight: 820; letter-spacing: .1em; }
+    .choice-label.yes { color: #04766f; background: var(--cyan-soft); }
+    .choice-label.no { color: #9a4148; background: var(--rose-soft); }
+
+    .choice-list {
+      display: grid;
+      gap: 0;
+      margin: 24px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .choice-list li {
+      display: grid;
+      grid-template-columns: 30px 1fr;
+      gap: 12px;
+      padding: 16px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .choice-list b {
+      display: grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      color: #04766f;
+      background: var(--cyan-soft);
+      font-size: 11px;
+    }
+
+    .negative .choice-list b { color: #9a4148; background: var(--rose-soft); }
+    .choice-list strong { display: block; font-size: 14px; }
+    .choice-list span { display: block; margin-top: 5px; color: var(--muted); font-size: 12px; line-height: 1.65; }
+
+    .metrics-stage {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .metric-headline {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 32px;
+      align-items: center;
+      padding: 34px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .metric-headline h3 { font-size: clamp(25px, 3vw, 38px); letter-spacing: -.035em; }
+    .metric-headline p { max-width: 620px; margin-top: 10px; color: var(--muted); font-size: 13px; line-height: 1.75; }
+
+    .uplift {
+      min-width: 170px;
+      text-align: right;
+    }
+
+    .uplift strong { display: block; color: var(--cyan); font-size: 46px; line-height: 1; letter-spacing: -.05em; }
+    .uplift span { display: block; margin-top: 7px; color: var(--faint); font-size: 10px; font-weight: 750; }
+
+    .metric-columns {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .metric-column { padding: 34px; }
+    .metric-column + .metric-column { border-left: 1px solid var(--line); }
+
+    .metric-footnote {
+      padding: 15px 34px;
+      border-top: 1px solid var(--line);
+      color: var(--faint);
+      background: rgba(16,33,37,.025);
+      font-size: 10px;
+      line-height: 1.7;
+    }
+
+    .metric-column-title {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .metric-column-title small { color: var(--faint); font-size: 10px; font-weight: 800; letter-spacing: .1em; }
+    .metric-column-title h3 { margin-top: 7px; font-size: 19px; }
+    .metric-badge { padding: 7px 10px; border-radius: 99px; color: #04766f; background: var(--cyan-soft); font-size: 10px; font-weight: 800; white-space: nowrap; }
+    .metric-badge.caution { color: #9b6410; background: var(--amber-soft); }
+
+    .bar-list { display: grid; gap: 22px; }
+
+    .bar-row-label {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 720;
+    }
+
+    .bar-row-label strong { font-size: 16px; }
+    .bar-track { height: 8px; overflow: hidden; border-radius: 99px; background: rgba(16,33,37,.08); }
+    .bar-fill { width: var(--value); height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--cyan), #59d8cf); transform-origin: left; }
+    .caution-bars .bar-fill { background: linear-gradient(90deg, var(--amber), #f3c16f); }
+
+    .metric-insight {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 18px;
+      align-items: start;
+      margin-top: 28px;
+      padding: 18px;
+      border-radius: 15px;
+      background: rgba(16,33,37,.045);
+    }
+
+    .metric-insight b { color: var(--cyan); font-size: 11px; }
+    .metric-insight p { color: var(--muted); font-size: 12px; line-height: 1.7; }
+
+    .outcome-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .outcome-card {
+      min-height: 250px;
+      padding: 28px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: rgba(251,250,246,.72);
+    }
+
+    .outcome-card strong {
+      display: block;
+      color: var(--cyan);
+      font-size: 42px;
+      line-height: 1;
+      letter-spacing: -.045em;
+    }
+
+    .product-stage {
+      display: grid;
+      grid-template-columns: minmax(0, .72fr) minmax(470px, 1.28fr);
+      gap: 48px;
+      align-items: center;
+    }
+
+    .product-copy h2 { font-size: clamp(38px, 5vw, 62px); }
+
+    .product-points {
+      display: grid;
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .product-point {
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      gap: 12px;
+      align-items: center;
+      padding: 14px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .product-point b { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; color: #04766f; background: var(--cyan-soft); font-size: 11px; }
+    .product-point strong { display: block; font-size: 14px; }
+    .product-point span { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; line-height: 1.55; }
+
+    .workbench {
+      position: relative;
+      padding: 16px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 28px;
+      color: #eaf3f3;
+      background: var(--night);
+      box-shadow: 0 34px 80px rgba(7,24,29,.24);
+    }
+
+    .workbench-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 46px;
+      padding: 0 8px 12px;
+      color: #779397;
+      font-size: 10px;
+      font-weight: 750;
+    }
+
+    .workbench-grid {
+      display: grid;
+      grid-template-columns: 148px 1fr;
+      min-height: 430px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 18px;
+      background: #0b2025;
+    }
+
+    .workbench-side { padding: 18px 12px; border-right: 1px solid rgba(255,255,255,.07); }
+    .workbench-logo { margin-bottom: 22px; padding: 0 7px; color: #eaf3f3; font-size: 11px; font-weight: 800; }
+    .workbench-menu { display: grid; gap: 6px; }
+    .workbench-menu span { padding: 10px; border-radius: 9px; color: #67858a; font-size: 9px; font-weight: 700; }
+    .workbench-menu span.active { color: #bdf8f3; background: rgba(0,169,159,.13); }
+
+    .workbench-main { padding: 20px; }
+    .workbench-title { font-size: 17px; }
+    .workbench-sub { margin-top: 5px; color: #6d898e; font-size: 9px; }
+    .mini-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-top: 18px; }
+    .mini-metric { padding: 13px; border-radius: 11px; background: rgba(255,255,255,.045); }
+    .mini-metric strong { display: block; color: #d8f8f5; font-size: 17px; }
+    .mini-metric span { display: block; margin-top: 5px; color: #648186; font-size: 8px; }
+
+    .workbench-query { margin-top: 12px; padding: 15px; border-radius: 12px; background: rgba(255,255,255,.045); }
+    .workbench-query small { color: #69868b; font-size: 8px; font-weight: 800; }
+    .workbench-query p { margin-top: 8px; color: #c9d7d8; font-size: 10px; line-height: 1.65; }
+    .workbench-cases { display: grid; gap: 7px; margin-top: 10px; }
+    .workbench-case { display: grid; grid-template-columns: 24px 1fr auto; gap: 9px; align-items: center; padding: 9px; border-radius: 9px; background: rgba(0,169,159,.07); }
+    .workbench-case b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; color: #052b2c; background: #5ce0d5; font-size: 8px; }
+    .workbench-case span { font-size: 9px; }
+    .workbench-case em { color: #8ddbd5; font-size: 8px; font-style: normal; }
+
+    .roadmap {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .roadmap-item {
+      min-height: 290px;
+      padding: 28px;
+      border: 1px solid rgba(255,255,255,.09);
+      border-radius: var(--radius-lg);
+      background: rgba(255,255,255,.035);
+    }
+
+    .roadmap-item small { color: #5ce0d5; font-size: 10px; font-weight: 820; letter-spacing: .1em; }
+    .roadmap-item h3 { margin-top: 22px; font-size: 22px; }
+    .roadmap-item p { margin-top: 12px; color: #91a7aa; font-size: 13px; line-height: 1.8; }
+    .roadmap-item ul { display: grid; gap: 8px; margin: 20px 0 0; padding: 0; list-style: none; }
+    .roadmap-item li { color: #9fb2b5; font-size: 11px; line-height: 1.6; }
+    .roadmap-item li::before { content: "—"; margin-right: 8px; color: #4b7478; }
+
+    .closing {
+      position: relative;
+      padding: clamp(100px, 13vw, 170px) 0 60px;
+      overflow: hidden;
+      color: #edf7f7;
+      background:
+        radial-gradient(circle at 12% 15%, rgba(0,169,159,.24), transparent 28rem),
+        radial-gradient(circle at 90% 70%, rgba(83,104,255,.18), transparent 28rem),
+        var(--night);
+    }
+
+    .closing::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: .25;
+      background-image:
+        linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px);
+      background-size: 76px 76px;
+      mask-image: radial-gradient(circle at center, #000, transparent 78%);
+      -webkit-mask-image: radial-gradient(circle at center, #000, transparent 78%);
+    }
+
+    .closing-inner { position: relative; z-index: 1; text-align: center; }
+    .closing h2 { max-width: 970px; margin-inline: auto; font-size: clamp(42px, 6.4vw, 82px); }
+    .closing h2 span { color: #5ce0d5; }
+    .closing p { max-width: 720px; margin: 28px auto 0; color: #a6b8ba; font-size: 17px; line-height: 1.8; }
+
+    .closing-signature {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 42px;
+      padding: 13px 18px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 999px;
+      color: #c4d2d3;
+      background: rgba(255,255,255,.045);
+      font-size: 12px;
+      font-weight: 720;
+    }
+
+    .closing-signature i { width: 7px; height: 7px; border-radius: 99px; background: #5ce0d5; }
+
+    footer {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      width: min(calc(100% - 48px), var(--max));
+      margin: 110px auto 0;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255,255,255,.10);
+      color: #648186;
+      font-size: 10px;
+      line-height: 1.6;
+    }
+
+    .back-top {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 90;
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      transform: translateY(18px);
+      border: 1px solid rgba(255,255,255,.56);
+      border-radius: 14px;
+      color: #fff;
+      background: rgba(7,24,29,.88);
+      box-shadow: 0 12px 30px rgba(7,24,29,.18);
+      opacity: 0;
+      pointer-events: none;
+      cursor: pointer;
+      transition: opacity .25s ease, transform .25s ease;
+    }
+
+    .back-top.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+    .js .reveal {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity .72s ease, transform .72s cubic-bezier(.2,.7,.2,1);
+    }
+
+    .js .reveal.in-view { opacity: 1; transform: none; }
+    .reveal-delay-1 { transition-delay: .08s; }
+    .reveal-delay-2 { transition-delay: .16s; }
+    .reveal-delay-3 { transition-delay: .24s; }
+
+    :focus-visible {
+      outline: 3px solid rgba(0,169,159,.42);
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 1060px) {
+      .js .nav-links { display: none; }
+      html:not(.js) .site-nav { flex-wrap: wrap; }
+      html:not(.js) .nav-links {
+        order: 3;
+        justify-content: flex-start;
+        width: 100%;
+        overflow-x: auto;
+        border-top: 1px solid var(--line);
+      }
+      .js .menu-button { display: inline-grid; }
+      .site-nav.menu-open { align-items: flex-start; flex-wrap: wrap; }
+      .site-nav.menu-open .nav-links {
+        order: 3;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        width: 100%;
+        padding-top: 8px;
+        border-top: 1px solid var(--line);
+      }
+      .hero-grid { grid-template-columns: 1fr; }
+      .hero-copy { max-width: 820px; }
+      .demo-shell { width: min(100%, 680px); margin-inline: auto; transform: none; }
+      .section-head { grid-template-columns: 1fr; gap: 20px; }
+      .section-intro { max-width: 720px; }
+      .feature-grid { grid-template-columns: repeat(2, 1fr); }
+      .innovation-wrap { grid-template-columns: 1fr; }
+      .innovation-lead { min-height: 400px; }
+      .product-stage { grid-template-columns: 1fr; }
+      .product-copy { max-width: 760px; }
+      .workbench { width: min(100%, 760px); margin-inline: auto; }
+    }
+
+    @media (max-width: 820px) {
+      .container { width: min(calc(100% - 32px), var(--max)); }
+      .nav-note { display: none; }
+      .hero { padding-top: 118px; }
+      .ribbon-grid { grid-template-columns: repeat(2, 1fr); }
+      .ribbon-item { border-bottom: 1px solid var(--line); }
+      .ribbon-item:nth-child(2n) { border-right: 0; }
+      .ribbon-item:last-child { grid-column: 1 / -1; border-bottom: 0; }
+      .challenge-card:nth-child(n) { grid-column: 1 / -1; }
+      .arch-flow { grid-template-columns: 1fr; }
+      .arch-node { min-height: auto; }
+      .arch-node:not(:last-child)::after { content: "↓"; top: auto; right: 50%; bottom: -13px; transform: translate(50%, 50%); }
+      .arch-detail { grid-template-columns: 1fr; gap: 12px; }
+      .stack-strip { grid-template-columns: repeat(2, 1fr); }
+      .feature-grid, .innovation-grid, .lessons-grid, .outcome-grid, .roadmap { grid-template-columns: 1fr; }
+      .timeline::before { left: 18px; }
+      .timeline-item { grid-template-columns: 56px 1fr; gap: 16px; padding-right: 18px; }
+      .timeline-item::before { left: 12px; }
+      .version { padding-left: 28px; text-align: left; }
+      .timeline-copy { padding-left: 0; }
+      .timeline-metric { grid-column: 2; width: max-content; min-width: 0; text-align: left; }
+      .metric-headline { grid-template-columns: 1fr; }
+      .uplift { text-align: left; }
+      .metric-columns { grid-template-columns: 1fr; }
+      .metric-column + .metric-column { border-left: 0; border-top: 1px solid var(--line); }
+    }
+
+    @media (max-width: 560px) {
+      .site-nav { top: 10px; width: calc(100% - 20px); min-height: 56px; padding-left: 12px; }
+      .brand span:last-child { display: none; }
+      .brand-mark { width: 32px; height: 32px; }
+      .site-nav.menu-open .nav-links { grid-template-columns: repeat(2, 1fr); }
+      .hero { min-height: auto; padding: 116px 0 76px; }
+      h1 { font-size: clamp(44px, 13.5vw, 62px); }
+      .hero-lead { font-size: 16px; }
+      .hero-actions .button { width: 100%; }
+      .demo-shell { padding: 10px; border-radius: 22px; }
+      .query-panel { padding: 15px; }
+      .query-text { font-size: 13px; }
+      .micro-flow { grid-template-columns: repeat(2, 1fr); }
+      .micro-step:nth-child(2)::after { display: none; }
+      .result-item { grid-template-columns: auto 1fr; }
+      .case-score { grid-column: 2; }
+      .data-ribbon { margin-top: 0; }
+      .ribbon-item { min-height: 112px; padding: 22px 18px; }
+      .section { padding-block: 88px; }
+      .section-head { margin-bottom: 38px; }
+      h2 { font-size: 38px; }
+      .challenge-card, .feature-card, .innovation-item, .choice-card, .outcome-card, .roadmap-item { padding: 24px; }
+      .arch-body { padding: 16px; }
+      .arch-topline { padding: 18px; }
+      .arch-topline > span:first-child { display: none; }
+      .stack-strip { grid-template-columns: 1fr; }
+      .innovation-lead { min-height: 430px; padding: 26px; }
+      .metric-headline, .metric-column { padding: 24px; }
+      .metric-column-title { flex-direction: column; }
+      .product-stage { gap: 34px; }
+      .workbench-grid { grid-template-columns: 1fr; min-height: 390px; }
+      .workbench-side { display: none; }
+      .mini-metrics { grid-template-columns: repeat(2, 1fr); }
+      .mini-metric:last-child { grid-column: 1 / -1; }
+      footer { align-items: flex-start; flex-direction: column; margin-top: 84px; }
+      .back-top { right: 14px; bottom: 14px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+      .reveal { opacity: 1; transform: none; }
+    }
+
+    @media print {
+      :root { --bg: #fff; --paper: #fff; }
+      html { scroll-padding-top: 0; }
+      body { background: #fff; }
+      .site-nav, .scroll-progress, .back-top, .hero-actions, .experiment-toolbar { display: none !important; }
+      .hero { min-height: auto; padding-top: 54px; }
+      .section, .closing { padding-block: 54px; break-inside: avoid; }
+      .reveal { opacity: 1 !important; transform: none !important; }
+      .demo-shell, .metrics-stage, .workbench { box-shadow: none; }
+      .timeline-item.hidden { display: grid; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <nav class="site-nav" id="siteNav" aria-label="页面导航">
+    <a class="brand" href="#top" aria-label="返回项目首页">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>保险合规智能检索</span>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="#challenge">挑战</a>
+      <a href="#architecture">架构</a>
+      <a href="#technology">技术</a>
+      <a href="#evolution">演进</a>
+      <a href="#results">成果</a>
+      <a href="#roadmap">下一步</a>
+    </div>
+    <div class="nav-actions">
+      <span class="nav-note">单文件 · 可离线浏览</span>
+      <button class="icon-button" id="printButton" type="button" aria-label="打印或导出 PDF" title="打印 / 导出 PDF">↗</button>
+      <button class="menu-button" id="menuButton" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="打开导航">☰</button>
+    </div>
+  </nav>
+
+  <main id="main">
+    <section class="hero" id="top" data-section="top">
+      <div class="container hero-grid">
+        <div class="hero-copy reveal in-view">
+          <div class="eyebrow"><span class="eyebrow-dot"></span>Insurance Compliance Intelligence · 2026</div>
+          <h1>把监管处罚案例，变成<span class="hero-accent">可验证的合规判断</span></h1>
+          <p class="hero-lead">面向保险营销话术与宣传材料，构建“风险识别、案例召回、证据引用、整改建议”一体化的知识增强检索系统，让每一次判断都能回到真实处罚事实。</p>
+          <div class="hero-actions">
+            <a class="button primary" href="#challenge">了解项目全景 <span aria-hidden="true">↓</span></a>
+            <a class="button secondary" href="#architecture">查看技术架构 <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="hero-footnote">
+            <span>本地闭环可运行</span>
+            <span>评测过程可追溯</span>
+            <span>开源能力可替换</span>
+          </div>
+        </div>
+
+        <div class="demo-shell reveal reveal-delay-2" aria-label="合规检索结果示意">
+          <div class="window-bar">
+            <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            <span>COMPLIANCE / AUDIT TRACE</span>
+          </div>
+          <div class="query-panel">
+            <div class="query-label">待审查营销话术</div>
+            <p class="query-text">“这款产品保本保息，收益比银行高，名额有限，今天签单还可获赠体检服务。”</p>
+            <div class="risk-row">
+              <span class="risk-chip">承诺收益</span>
+              <span class="risk-chip">销售误导</span>
+              <span class="risk-chip">合同外利益</span>
+            </div>
+          </div>
+          <div class="micro-flow" aria-label="处理链路">
+            <div class="micro-step">风险理解</div>
+            <div class="micro-step">多路召回</div>
+            <div class="micro-step">证据重排</div>
+            <div class="micro-step">合规输出</div>
+          </div>
+          <div class="result-label">相似处罚案例 · Top 3</div>
+          <div class="result-list">
+            <div class="result-item"><span class="rank">01</span><div><div class="case-name">营销话术承诺固定收益案</div><div class="case-hint">原文事实 · 风险标签 · 话术指纹</div></div><span class="case-score">0.92</span></div>
+            <div class="result-item"><span class="rank">02</span><div><div class="case-name">赠送合同外利益处罚案</div><div class="case-hint">合同外利益 · 促销场景</div></div><span class="case-score">0.86</span></div>
+            <div class="result-item"><span class="rank">03</span><div><div class="case-name">夸大收益与限时诱导案</div><div class="case-hint">承诺收益 · 诱导投保</div></div><span class="case-score">0.81</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="data-ribbon reveal">
+      <div class="container ribbon-grid">
+        <div class="ribbon-item"><div class="ribbon-number"><span data-count="500">500</span></div><div class="ribbon-label">金选处罚案例<br>最终检索目标</div></div>
+        <div class="ribbon-item"><div class="ribbon-number"><span data-count="9999">9,999</span></div><div class="ribbon-label">份可扩展处罚原文语料<br>补足结构化摘要</div></div>
+        <div class="ribbon-item"><div class="ribbon-number"><span data-count="27">27</span></div><div class="ribbon-label">保险营销风险类型<br>统一语义边界</div></div>
+        <div class="ribbon-item"><div class="ribbon-number">v<span data-count="46">46</span></div><div class="ribbon-label">稳定版本演进<br>每次实验可复盘</div></div>
+        <div class="ribbon-item"><div class="ribbon-number">300 <span class="ribbon-split">/</span> 200</div><div class="ribbon-label">标注查询 / 最终测试<br>训练与交付边界清晰</div></div>
+      </div>
+    </div>
+
+    <section class="section" id="challenge" data-section="challenge">
+      <div class="container">
+        <header class="section-head reveal">
+          <div>
+            <div class="section-index">01 / Background &amp; Challenge</div>
+            <h2>这不是一次普通的文本检索</h2>
+          </div>
+          <p class="section-intro">输入是口语化营销话术，答案却隐藏在严谨、冗长的监管处罚文书中。系统不仅要“找到相似”，还要识别风险边界、排对具体案例，并给出可追溯证据。</p>
+        </header>
+
+        <div class="challenge-grid">
+          <article class="challenge-card reveal" data-no="01">
+            <div class="card-kicker">LANGUAGE GAP</div>
+            <h3>营销语言与监管语言存在表达鸿沟</h3>
+            <p>“存钱、稳赚、内部名额、送福利”不会直接写成监管风险标签。系统需要将业务话术映射到“承诺收益、销售误导、合同外利益”等规范表达。</p>
+            <div class="challenge-proof">Query Expansion + 风险语义归一</div>
+          </article>
+          <article class="challenge-card reveal reveal-delay-1" data-no="02">
+            <div class="card-kicker">LONG EVIDENCE</div>
+            <h3>结构化摘要不足以代表完整事实</h3>
+            <p>案例摘要可能截断关键行为，真正有区分度的培训课件、具体数字与促销方式往往只存在于原始处罚文书。</p>
+            <div class="challenge-proof">raw_text + 事实单元索引</div>
+          </article>
+          <article class="challenge-card reveal" data-no="03">
+            <div class="card-kicker">CASE RANKING</div>
+            <h3>识别风险，不等于排对案例</h3>
+            <p>同一风险下可能有大量相似处罚。最终评分关注具体 case_id 是否进入 Top5/Top10，因此深候选排序比宽泛分类更难。</p>
+            <div class="challenge-proof">Top100 候选 + 结构化 Reranker</div>
+          </article>
+          <article class="challenge-card reveal reveal-delay-1" data-no="04">
+            <div class="card-kicker">TRUST &amp; GENERALIZATION</div>
+            <h3>既要可解释，也要识别“看起来很高”的分数</h3>
+            <p>训练样本记忆可以轻易制造漂亮结果，但无法代表新分布。项目将数据边界、版本基线和冻结评测纳入技术体系，主动暴露泛化压力。</p>
+            <div class="challenge-proof">评测纪律 + 证据链 + 版本快照</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section dark" id="architecture" data-section="architecture">
+      <div class="container">
+        <header class="section-head reveal">
+          <div>
+            <div class="section-index">02 / System Architecture</div>
+            <h2>两层架构，让指标与工程同时成立</h2>
+          </div>
+          <p class="section-intro">轻量本地链路保证可控、可复现与现场可用；RAGFlow、Dify、KAG/OpenSPG、GraphRAG 作为可替换的增强层，承接真实知识库、工作流与图谱能力。</p>
+        </header>
+
+        <div class="arch-stage reveal">
+          <div class="arch-topline"><span>INSURANCE COMPLIANCE / KNOWLEDGE-ENHANCED RETRIEVAL</span><span class="status-pill">本地闭环已验证</span></div>
+          <div class="arch-body">
+            <div class="arch-flow" role="group" aria-label="点击查看架构环节详情">
+              <button class="arch-node active" type="button" aria-pressed="true" data-title="数据与知识底座" data-detail="统一接入结构化案例、风险字典与原始处罚文本，完成字段标准化、语义切片、案例画像和关系边构建。"><small>01 · INPUT</small><strong>数据接入</strong><span>案例 · 原文 · 标签 · 关系</span></button>
+              <button class="arch-node" type="button" aria-pressed="false" data-title="风险语义理解" data-detail="以官方风险字典为核心，融合别名、同义风险、误伤过滤、业务关键词与训练样本语义，将营销话术翻译成可检索的监管表达。"><small>02 · UNDERSTAND</small><strong>风险理解</strong><span>归一化 · 扩展 · 场景识别</span></button>
+              <button class="arch-node" type="button" aria-pressed="false" data-title="多路候选召回" data-detail="字符 TF-IDF、BM25、Embedding、原文事实单元、风险画像和案例查询画像并行产生候选，兼顾字面精确性与语义相似性。"><small>03 · RETRIEVE</small><strong>混合召回</strong><span>词法 · 语义 · 事实 · 图关系</span></button>
+              <button class="arch-node" type="button" aria-pressed="false" data-title="深候选证据重排" data-detail="对 Top100 候选融合风险一致性、场景 facet、案件 fingerprint、多证据覆盖、训练近邻与结构化模型信号，最终聚合到 case_id。"><small>04 · RERANK</small><strong>证据重排</strong><span>Top100 · 多证据 · 软监督</span></button>
+              <button class="arch-node" type="button" aria-pressed="false" data-title="可解释合规输出" data-detail="输出风险类型、相似处罚案例、召回原因、证据片段与整改建议，并生成竞赛要求的标准 JSONL 提交文件。"><small>05 · DELIVER</small><strong>合规输出</strong><span>案例 · 原因 · 证据 · 建议</span></button>
+            </div>
+            <div class="arch-detail" aria-live="polite">
+              <div><div class="arch-detail-label">ACTIVE LAYER</div><h3 id="archDetailTitle">数据与知识底座</h3></div>
+              <p id="archDetailText">统一接入结构化案例、风险字典与原始处罚文本，完成字段标准化、语义切片、案例画像和关系边构建。</p>
+            </div>
+            <div class="foundation"><strong>基础设施</strong><span>FastAPI API 层 · SQLite / FTS5 本地存储 · Python 检索与评测 · 单文件 Web 工作台 · JSONL 标准交付</span></div>
+            <div class="stack-strip" aria-label="开源能力映射">
+              <div class="stack-chip"><strong>RAGFlow</strong><span>文档解析、知识库与官方检索接口</span></div>
+              <div class="stack-chip"><strong>Dify</strong><span>审查流程编排与应用发布</span></div>
+              <div class="stack-chip"><strong>KAG / OpenSPG</strong><span>专业知识图谱与约束推理</span></div>
+              <div class="stack-chip"><strong>GraphRAG</strong><span>关系增强与多跳知识发现</span></div>
+            </div>
+            <div class="stack-legend"><span><i></i>当前主链路：本地可控引擎 + RAGFlow API 适配</span><span><i class="dashed"></i>演进位：KAG / GraphRAG / Dify 进入真实指标链路</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="technology" data-section="technology">
+      <div class="container">
+        <header class="section-head reveal">
+          <div>
+            <div class="section-index">03 / Core Technology</div>
+            <h2>技术选型围绕一个目标：把正确案例排到前面</h2>
+          </div>
+          <p class="section-intro">我们没有把希望寄托在单一大模型上，而是让词法召回、语义召回、结构化知识、监督近邻与证据解释各自发挥最擅长的作用。</p>
+        </header>
+
+        <div class="feature-grid">
+          <article class="feature-card reveal"><div class="feature-icon">R1</div><h3>多路混合召回</h3><p>用互补信号覆盖“原词一致、语义近似、场景相同、风险相邻”四类相关性。</p><ul class="feature-list"><li>字符 ngram TF-IDF</li><li>BM25 与 BGE-M3 Embedding</li><li>Query Expansion 二次召回</li></ul></article>
+          <article class="feature-card highlight reveal reveal-delay-1"><div class="feature-icon">K2</div><h3>案例多视图索引</h3><p>同一处罚案例不再只有一段摘要，而是被拆成多种可匹配的知识表示。</p><ul class="feature-list"><li>结构化摘要与 raw_text</li><li>风险画像与事实画像</li><li>违法事实单元与查询桥接</li></ul></article>
+          <article class="feature-card reveal reveal-delay-2"><div class="feature-icon">R3</div><h3>Top100 深候选重排</h3><p>先保证覆盖，再在更深候选池里解决“同风险案例之间谁更像”的问题。</p><ul class="feature-list"><li>Facet / Fingerprint 特征</li><li>Pointwise + Pairwise 融合</li><li>风险自适应 Blend</li></ul></article>
+          <article class="feature-card reveal"><div class="feature-icon">G4</div><h3>轻量知识图谱</h3><p>将案例连接到风险、机构、地区、法规与关联案例，为召回理由提供结构证据。</p><ul class="feature-list"><li>SQLite graph_edges</li><li>OpenSPG / Neo4j 映射</li><li>多跳上下文承接</li></ul></article>
+          <article class="feature-card reveal reveal-delay-1"><div class="feature-icon">E5</div><h3>可追溯评测体系</h3><p>每次改动都以固定数据边界、机器可读指标和过程记录判断是否采用。</p><ul class="feature-list"><li>Recall / NDCG / MRR / Joint</li><li>固定切分与 SHA256 稳定分折</li><li>Baseline JSON 与错例诊断</li></ul></article>
+          <article class="feature-card reveal reveal-delay-2"><div class="feature-icon">F6</div><h3>弹性降级与交付</h3><p>完整开源栈不可用时，轻量 fallback 仍可完成导入、检索、审查和演示。</p><ul class="feature-list"><li>FastAPI + SQLite 单机运行</li><li>组合路由与本地 fallback</li><li>Web 验证与 JSONL 生成</li></ul></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section compact" id="innovation" data-section="technology">
+      <div class="container">
+        <div class="innovation-wrap">
+          <article class="innovation-lead reveal">
+            <div class="big-no">05</div>
+            <div><div class="section-index">Innovation Highlights</div><h3>创新不在“用了多少模型”，而在证据如何协同</h3><p>从风险语义到具体案例，从候选覆盖到前排排序，每个环节都保留可解释信号，并能通过实验验证其真实贡献。</p></div>
+          </article>
+          <div class="innovation-grid">
+            <article class="innovation-item reveal reveal-delay-1"><small>01 / RISK HUB</small><h3>风险语义中枢</h3><p>内部检索允许更丰富的风险扩展，最终输出只保留 Top3，实现召回覆盖与输出克制的分层。</p></article>
+            <article class="innovation-item reveal reveal-delay-2"><small>02 / FACT ALIGNMENT</small><h3>事实级跨语言对齐</h3><p>把口语化话术扩展成监管语言，再从原始处罚文本抽取事实单元，缩短 query 与文书之间的表达距离。</p></article>
+            <article class="innovation-item reveal reveal-delay-1"><small>03 / EVIDENCE FUSION</small><h3>案例级多证据融合</h3><p>不是让单个高分切片决定一切，而是聚合同案多条证据的覆盖度、具体性和一致性。</p></article>
+            <article class="innovation-item reveal reveal-delay-2"><small>04 / SOFT SUPERVISION</small><h3>相似样本软监督</h3><p>将训练 query 对 relevant cases 的关系转化为柔性排序信号，同时设置监督边界与上限，避免精确答案记忆。</p></article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section dark" id="evolution" data-section="evolution">
+      <div class="container">
+        <header class="section-head reveal">
+          <div>
+            <div class="section-index">04 / Experiment Evolution</div>
+            <h2>从 v0 到 v46，增长来自持续纠偏</h2>
+          </div>
+          <p class="section-intro">我们记录的不只是成功版本，也包括无效实验、过拟合信号与指标陷阱。点击筛选，查看不同阶段的关键判断。</p>
+        </header>
+
+        <div class="experiment-toolbar reveal" role="group" aria-label="实验阶段筛选">
+          <button class="filter-button active" type="button" aria-pressed="true" data-filter="all">全部演进</button>
+          <button class="filter-button" type="button" aria-pressed="false" data-filter="foundation">基础召回</button>
+          <button class="filter-button" type="button" aria-pressed="false" data-filter="rerank">深度重排</button>
+          <button class="filter-button" type="button" aria-pressed="false" data-filter="learning">监督与反思</button>
+        </div>
+
+        <div class="timeline reveal">
+          <article class="timeline-item" data-kind="foundation"><div class="version">v0</div><div class="timeline-copy"><small>BASELINE</small><h3>跑通端到端闭环</h3><p>字符 ngram TF-IDF + 风险标签，完成导入、评测、提交与 Web 展示。</p></div><div class="timeline-metric"><strong>15.67%</strong><span>Recall@5</span></div></article>
+          <article class="timeline-item" data-kind="learning"><div class="version">v1—v5</div><div class="timeline-copy"><small>BOUNDARY</small><h3>识别“答案记忆”的虚假繁荣</h3><p>公开答案可以快速做到高分，但关闭泄漏通道后性能骤降，由此建立泛化安全边界。</p></div><div class="timeline-metric"><strong>100% ≠ 泛化</strong><span>关键纠偏</span></div></article>
+          <article class="timeline-item" data-kind="foundation"><div class="version">v6—v13</div><div class="timeline-copy"><small>KNOWLEDGE ENRICHMENT</small><h3>原文、画像与多证据进入主链路</h3><p>BGE-M3、BM25、raw_text、事实画像与覆盖重排逐步补足结构化信息缺失。</p></div><div class="timeline-metric"><strong>33.33%</strong><span>泛化安全 Recall@5</span></div></article>
+          <article class="timeline-item" data-kind="foundation"><div class="version">v15—v17</div><div class="timeline-copy"><small>SEMANTIC BRIDGE</small><h3>Query Expansion 与事实单元</h3><p>营销语言转监管语言，文书枚举事实细粒度索引，风险输出校准为 Top3。</p></div><div class="timeline-metric"><strong>60.65%</strong><span>Risk F1</span></div></article>
+          <article class="timeline-item" data-kind="rerank"><div class="version">v18—v29</div><div class="timeline-copy"><small>DEEP CANDIDATES</small><h3>Top100 与结构化融合 Reranker</h3><p>Pointwise、Pairwise、Facet、Fingerprint 与风险自适应融合，聚焦深候选排序。</p></div><div class="timeline-metric"><strong>46.33%</strong><span>OOF Recall@5</span></div></article>
+          <article class="timeline-item" data-kind="learning"><div class="version">v31—v38</div><div class="timeline-copy"><small>FAILED EXPERIMENTS</small><h3>非线性模型没有带来稳定泛化</h3><p>ExtraTrees、案例质量先验与更激进的融合在开发指标上偶有提升，但封存评测未获验证。</p></div><div class="timeline-metric"><strong>未采用</strong><span>以泛化为准</span></div></article>
+          <article class="timeline-item" data-kind="rerank learning"><div class="version">v40—v46</div><div class="timeline-copy"><small>FIXED SPLIT</small><h3>Train180 / Valid120 监督近邻优化</h3><p>固定监督边界，加入查询画像、前排保护、标签扩散惩罚与近邻上限微调。</p></div><div class="timeline-metric"><strong>84.17%</strong><span>Valid120 Recall@5</span></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="lessons" data-section="evolution">
+      <div class="container">
+        <header class="section-head reveal">
+          <div>
+            <div class="section-index">05 / What We Learned</div>
+            <h2>把“有效”与“看起来有效”分开</h2>
+          </div>
+          <p class="section-intro">最有价值的产出不只是最终版本，而是一套可以复用的工程判断：哪些信号稳定贡献，哪些方案会伤害泛化。</p>
+        </header>
+
+        <div class="lessons-grid">
+          <article class="choice-card reveal">
+            <span class="choice-label yes">被验证有效</span>
+            <h3>让知识更接近真实违规事实</h3>
+            <ul class="choice-list">
+              <li><b>01</b><div><strong>原文事实增强</strong><span>raw_text 解决结构化摘要截断，补充具体话术、数字和场景。</span></div></li>
+              <li><b>02</b><div><strong>Query Expansion</strong><span>把营销表达改写为监管表达，显著缩短语义鸿沟。</span></div></li>
+              <li><b>03</b><div><strong>有限事实拆分</strong><span>每案保留少量高价值事实单元，比无限细切更稳定。</span></div></li>
+              <li><b>04</b><div><strong>深候选结构化重排</strong><span>Top100 覆盖足够后，具体风险、场景和指纹是排序关键。</span></div></li>
+            </ul>
+          </article>
+          <article class="choice-card negative reveal reveal-delay-1">
+            <span class="choice-label no">被实验否定</span>
+            <h3>高分不一定意味着真实进步</h3>
+            <ul class="choice-list">
+              <li><b>01</b><div><strong>精确 Query 答案记忆</strong><span>可以制造接近满分的公开指标，但没有任何新分布价值。</span></div></li>
+              <li><b>02</b><div><strong>过宽风险词包</strong><span>让同一风险下所有案例都变得相似，反而损害 case_id 区分。</span></div></li>
+              <li><b>03</b><div><strong>激进非线性模型</strong><span>开发集小幅增长，但在封存测试中无法稳定复现。</span></div></li>
+              <li><b>04</b><div><strong>过度事实碎片化</strong><span>增加噪声，可能提升 Top1，却伤害 Recall@5、MRR 与整体排序。</span></div></li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="results" data-section="results">
+      <div class="container">
+        <header class="section-head reveal">
+          <div>
+            <div class="section-index">06 / Results &amp; Evidence</div>
+            <h2>成绩要亮出来，边界也要讲清楚</h2>
+          </div>
+          <p class="section-intro">v46 在同分布开发集上证明监督近邻与画像策略有效；封存测试则揭示新案例偏好分布下的具体案例检索仍需重构。风险分类可迁移，case_id 排序是下一阶段核心。</p>
+        </header>
+
+        <div class="metrics-stage reveal">
+          <div class="metric-headline">
+            <div><h3>从可运行基线，到可诊断系统</h3><p>v0 的价值是闭环，v46 的价值是把检索、排序、评测与工程展示组合成完整资产。单一数字不是终点，稳定提升与问题定位能力同样重要。</p></div>
+            <div class="uplift"><strong>5.37×</strong><span>VALID120 RECALL@5 / V0</span></div>
+          </div>
+          <div class="metric-columns">
+            <div class="metric-column">
+              <div class="metric-column-title"><div><small>DEVELOPMENT DISTRIBUTION</small><h3>v46 · Valid120</h3></div><span class="metric-badge">同分布优势</span></div>
+              <div class="bar-list">
+                <div><div class="bar-row-label"><span>Recall@5</span><strong>84.17%</strong></div><div class="bar-track"><div class="bar-fill" style="--value:84.17%"></div></div></div>
+                <div><div class="bar-row-label"><span>Recall@10</span><strong>90.83%</strong></div><div class="bar-track"><div class="bar-fill" style="--value:90.83%"></div></div></div>
+                <div><div class="bar-row-label"><span>MRR</span><strong>67.43%</strong></div><div class="bar-track"><div class="bar-fill" style="--value:67.43%"></div></div></div>
+              </div>
+              <div class="metric-insight"><b>结论</b><p>119 / 120 条验证 query 的目标案例在训练监督分布中出现，训练近邻能有效提升前排排序。</p></div>
+            </div>
+            <div class="metric-column caution-bars">
+              <div class="metric-column-title"><div><small>DISTRIBUTION SHIFT</small><h3>v46 · Sealed Test</h3></div><span class="metric-badge caution">泛化压力</span></div>
+              <div class="bar-list">
+                <div><div class="bar-row-label"><span>Risk Recall</span><strong>82.10%</strong></div><div class="bar-track"><div class="bar-fill" style="--value:82.10%"></div></div></div>
+                <div><div class="bar-row-label"><span>Risk F1</span><strong>58.48%</strong></div><div class="bar-track"><div class="bar-fill" style="--value:58.48%"></div></div></div>
+                <div><div class="bar-row-label"><span>Case Recall@5</span><strong>1.00%</strong></div><div class="bar-track"><div class="bar-fill" style="--value:1%"></div></div></div>
+              </div>
+              <div class="metric-insight"><b>洞察</b><p>只有 2 / 200 条封存题目标案例与 train180 重叠。风险方向仍可识别，但具体案例偏好发生迁移。</p></div>
+            </div>
+          </div>
+          <div class="metric-footnote">口径说明：Risk Recall / F1 为风险集合归一与扩展后的样本级平均指标；Case Recall@5 为 200 道封存题中 Top5 命中任意相关 case_id 的比例。</div>
+        </div>
+
+        <div class="outcome-grid" style="margin-top:20px">
+          <article class="outcome-card reveal"><strong>完整闭环</strong><h3>从数据到交付</h3><p>案例导入、索引构建、风险识别、案例召回、解释生成、评测诊断、Web 验证与提交文件生成全部跑通。</p></article>
+          <article class="outcome-card reveal reveal-delay-1"><strong>40+</strong><h3>版本与实验资产</h3><p>每个关键版本保留 baseline JSON 和过程记录，覆盖采用方案、无效尝试、指标变化与决策原因。</p></article>
+          <article class="outcome-card reveal reveal-delay-2"><strong>双路径</strong><h3>算法与工程并重</h3><p>轻量 fallback 保证稳定演示；开源组件组合提供知识库、图谱和工作流的后续扩展空间。</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section compact" id="experience" data-section="results">
+      <div class="container product-stage">
+        <div class="product-copy reveal">
+          <div class="section-index">Product Experience</div>
+          <h2>不是只有算法脚本，也有可操作的验证工作台</h2>
+          <p class="section-intro" style="margin-top:22px">面向评审、产品与研发人员，统一呈现项目指标、测试题逐条召回、自由话术检索、案例库、提交生成和开源服务状态。</p>
+          <div class="product-points">
+            <div class="product-point"><b>01</b><div><strong>逐题召回验证</strong><span>直接查看风险类型、案例排名、证据片段和原因。</span></div></div>
+            <div class="product-point"><b>02</b><div><strong>案例知识库</strong><span>按风险、关键词和 case_id 检索 500 条处罚案例。</span></div></div>
+            <div class="product-point"><b>03</b><div><strong>评测与提交</strong><span>一键运行固定口径评测并生成标准 JSONL。</span></div></div>
+          </div>
+        </div>
+
+        <div class="workbench reveal reveal-delay-1" aria-label="项目工作台界面示意">
+          <div class="workbench-top"><span>INSURANCE RAG / ADMIN</span><span>LOCAL FALLBACK</span></div>
+          <div class="workbench-grid">
+            <aside class="workbench-side"><div class="workbench-logo">合规检索台</div><div class="workbench-menu"><span class="active">召回验证</span><span>案例知识库</span><span>指标评测</span><span>提交管理</span><span>开源服务</span></div></aside>
+            <div class="workbench-main">
+              <h3 class="workbench-title">测试题召回验证</h3><p class="workbench-sub">风险识别、相似案例与证据链一屏核验</p>
+              <div class="mini-metrics"><div class="mini-metric"><strong>500</strong><span>案例总数</span></div><div class="mini-metric"><strong>84.17%</strong><span>Valid Recall@5</span></div><div class="mini-metric"><strong>27</strong><span>风险类型</span></div></div>
+              <div class="workbench-query"><small>QUERY / QT-001</small><p>将保险包装为银行储蓄计划，并承诺本金与固定利息……</p></div>
+              <div class="workbench-cases"><div class="workbench-case"><b>1</b><span>C025 · 承诺收益相关处罚</span><em>0.92</em></div><div class="workbench-case"><b>2</b><span>C058 · 销售误导相关处罚</span><em>0.87</em></div><div class="workbench-case"><b>3</b><span>C132 · 虚假宣传相关处罚</span><em>0.81</em></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section dark" id="roadmap" data-section="roadmap">
+      <div class="container">
+        <header class="section-head reveal">
+          <div>
+            <div class="section-index">07 / Roadmap</div>
+            <h2>从竞赛原型，继续走向可信合规系统</h2>
+          </div>
+          <p class="section-intro">下一阶段不再继续放大同分布近邻，而是回到新案例发现、语义检索底座、安全边界和人工反馈闭环。</p>
+        </header>
+
+        <div class="roadmap">
+          <article class="roadmap-item reveal"><small>PHASE 01 / CORRECTNESS</small><h3>夯实检索与安全底座</h3><p>优先修复确定性检索问题，收紧数据与访问边界，让当前闭环可稳定复现。</p><ul><li>FTS / BM25 正确性与幂等导入</li><li>关闭默认外部明文 Embedding</li><li>路径白名单、密钥与依赖治理</li></ul></article>
+          <article class="roadmap-item reveal reveal-delay-1"><small>PHASE 02 / GENERALIZATION</small><h3>重构新案例召回能力</h3><p>降低训练 case 先验依赖，针对没有历史 gold 曝光的案例建立独立语义表示。</p><ul><li>案例级对比学习与难负例</li><li>无监督语义召回重新成为主通道</li><li>按 case exposure 分层评测</li></ul></article>
+          <article class="roadmap-item reveal reveal-delay-2"><small>PHASE 03 / PRODUCTION</small><h3>形成合规反馈闭环</h3><p>把专家复核、法规更新与新型风险沉淀成持续演进的知识资产。</p><ul><li>RAGFlow 正式知识库接管</li><li>人工复核与增量标签回流</li><li>可观测、可审计、可部署</li></ul></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing" id="closing" data-section="roadmap">
+      <div class="container closing-inner reveal">
+        <div class="eyebrow" style="color:#83a0a4;justify-content:center"><span class="eyebrow-dot"></span>Insurance Compliance RAG</div>
+        <h2>让合规判断不止有答案，<span>更有证据</span></h2>
+        <p>我们交付的不只是一个检索模型，而是一套可运行、可解释、可评测、可复盘、可继续演进的保险合规智能检索资产。</p>
+        <div class="closing-signature"><i></i>保险监管处罚案例知识库与合规审查智能匹配</div>
+      </div>
+      <footer><span>项目宣传 H5 · 数据与指标来自本地项目版本记录</span><span>FastAPI · SQLite · Hybrid Retrieval · Knowledge Graph · Reranker</span></footer>
+    </section>
+  </main>
+
+  <button class="back-top" id="backTop" type="button" aria-label="返回顶部">↑</button>
+
+  <script>
+    (function () {
+      "use strict";
+
+      document.documentElement.classList.add("js");
+
+      var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var progress = document.getElementById("scrollProgress");
+      var backTop = document.getElementById("backTop");
+      var siteNav = document.getElementById("siteNav");
+      var menuButton = document.getElementById("menuButton");
+      var navLinks = Array.prototype.slice.call(document.querySelectorAll(".nav-links a"));
+      var sections = Array.prototype.slice.call(document.querySelectorAll("[data-section]"));
+
+      function updateScrollUI() {
+        var doc = document.documentElement;
+        var max = Math.max(1, doc.scrollHeight - window.innerHeight);
+        var ratio = Math.min(1, Math.max(0, window.scrollY / max));
+        progress.style.transform = "scaleX(" + ratio + ")";
+        backTop.classList.toggle("visible", window.scrollY > 720);
+      }
+
+      updateScrollUI();
+      window.addEventListener("scroll", updateScrollUI, { passive: true });
+
+      backTop.addEventListener("click", function () {
+        window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+      });
+
+      document.getElementById("printButton").addEventListener("click", function () {
+        window.print();
+      });
+
+      menuButton.addEventListener("click", function () {
+        var open = siteNav.classList.toggle("menu-open");
+        menuButton.setAttribute("aria-expanded", String(open));
+        menuButton.setAttribute("aria-label", open ? "关闭导航" : "打开导航");
+        menuButton.textContent = open ? "×" : "☰";
+      });
+
+      navLinks.forEach(function (link) {
+        link.addEventListener("click", function () {
+          siteNav.classList.remove("menu-open");
+          menuButton.setAttribute("aria-expanded", "false");
+          menuButton.setAttribute("aria-label", "打开导航");
+          menuButton.textContent = "☰";
+        });
+      });
+
+      if ("IntersectionObserver" in window) {
+        var revealObserver = new IntersectionObserver(function (entries, observer) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("in-view");
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
+
+        document.querySelectorAll(".reveal:not(.in-view)").forEach(function (item) {
+          revealObserver.observe(item);
+        });
+
+        var sectionObserver = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            var key = entry.target.getAttribute("data-section");
+            navLinks.forEach(function (link) {
+              link.classList.toggle("active", link.getAttribute("href") === "#" + key);
+            });
+          });
+        }, { rootMargin: "-28% 0px -62% 0px", threshold: 0 });
+
+        sections.forEach(function (section) { sectionObserver.observe(section); });
+      } else {
+        document.querySelectorAll(".reveal").forEach(function (item) { item.classList.add("in-view"); });
+      }
+
+      function formatNumber(value) {
+        return new Intl.NumberFormat("zh-CN").format(Math.round(value));
+      }
+
+      function animateCounter(element) {
+        var target = Number(element.getAttribute("data-count"));
+        if (!Number.isFinite(target) || reducedMotion) {
+          element.textContent = formatNumber(target);
+          return;
+        }
+        var start = performance.now();
+        var duration = 1100;
+        function frame(now) {
+          var t = Math.min(1, (now - start) / duration);
+          var eased = 1 - Math.pow(1 - t, 3);
+          element.textContent = formatNumber(target * eased);
+          if (t < 1) requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      }
+
+      var countersStarted = false;
+      var ribbon = document.querySelector(".data-ribbon");
+      if ("IntersectionObserver" in window && ribbon) {
+        var counterObserver = new IntersectionObserver(function (entries, observer) {
+          if (entries[0].isIntersecting && !countersStarted) {
+            countersStarted = true;
+            document.querySelectorAll("[data-count]").forEach(animateCounter);
+            observer.disconnect();
+          }
+        }, { threshold: .35 });
+        counterObserver.observe(ribbon);
+      }
+
+      var archNodes = Array.prototype.slice.call(document.querySelectorAll(".arch-node"));
+      var archTitle = document.getElementById("archDetailTitle");
+      var archText = document.getElementById("archDetailText");
+      archNodes.forEach(function (node) {
+        node.addEventListener("click", function () {
+          archNodes.forEach(function (item) {
+            item.classList.remove("active");
+            item.setAttribute("aria-pressed", "false");
+          });
+          node.classList.add("active");
+          node.setAttribute("aria-pressed", "true");
+          archTitle.textContent = node.getAttribute("data-title");
+          archText.textContent = node.getAttribute("data-detail");
+        });
+      });
+
+      var filterButtons = Array.prototype.slice.call(document.querySelectorAll(".filter-button"));
+      var timelineItems = Array.prototype.slice.call(document.querySelectorAll(".timeline-item"));
+      filterButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          var filter = button.getAttribute("data-filter");
+          filterButtons.forEach(function (item) {
+            item.classList.remove("active");
+            item.setAttribute("aria-pressed", "false");
+          });
+          button.classList.add("active");
+          button.setAttribute("aria-pressed", "true");
+          timelineItems.forEach(function (item) {
+            var kinds = (item.getAttribute("data-kind") || "").split(" ");
+            item.classList.toggle("hidden", filter !== "all" && kinds.indexOf(filter) === -1);
+          });
+        });
+      });
+    }());
+  </script>
+</body>
+</html>

@@ -1,0 +1,1304 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>保险合规管理后台</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --sidebar: #101827;
+      --sidebar-2: #172033;
+      --panel: #ffffff;
+      --panel-2: #f8fafc;
+      --ink: #172033;
+      --muted: #64748b;
+      --line: #dbe3ee;
+      --blue: #2563eb;
+      --teal: #0f9f8f;
+      --amber: #b7791f;
+      --rose: #d43f5e;
+      --green: #168a53;
+      --shadow: 0 18px 44px rgba(15, 23, 42, .08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      letter-spacing: 0;
+    }
+    button, input, select, textarea { font: inherit; }
+    button {
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 9px 12px;
+      color: #fff;
+      background: var(--blue);
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    button:hover { filter: brightness(.96); }
+    button:disabled { opacity: .48; cursor: not-allowed; }
+    button.secondary { background: var(--teal); }
+    button.ghost {
+      color: var(--ink);
+      background: #fff;
+      border-color: var(--line);
+    }
+    button.danger { background: var(--rose); }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 10px 11px;
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+    }
+    textarea { min-height: 112px; resize: vertical; line-height: 1.65; }
+    input:focus, select:focus, textarea:focus { border-color: rgba(37, 99, 235, .7); box-shadow: 0 0 0 3px rgba(37, 99, 235, .08); }
+    label {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    h1, h2, h3, p { margin: 0; }
+    .muted { color: var(--muted); line-height: 1.65; }
+    .access-gate {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 28px 16px;
+      background: linear-gradient(135deg, #101827, #1f2d46 54%, #0f766e);
+    }
+    .access-panel {
+      width: min(480px, 100%);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 28px 90px rgba(0,0,0,.24);
+      padding: 28px;
+    }
+    .access-panel h1 { font-size: 28px; margin-bottom: 10px; }
+    .access-panel p { color: var(--muted); line-height: 1.7; margin-bottom: 18px; }
+    .access-error { min-height: 20px; color: var(--rose); font-size: 13px; margin-top: 10px; }
+    body.access-open .access-gate { display: none; }
+    body.access-locked .admin-shell { display: none; }
+    .admin-shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+    }
+    .sidebar {
+      background: var(--sidebar);
+      color: #dbeafe;
+      padding: 18px 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 8px 18px;
+      border-bottom: 1px solid rgba(255,255,255,.1);
+      margin-bottom: 16px;
+    }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #38bdf8, #22c55e);
+      color: #07111f;
+      font-weight: 950;
+    }
+    .brand strong { display: block; font-size: 15px; }
+    .brand span:last-child { display: block; color: #93a4bd; font-size: 12px; margin-top: 2px; }
+    .menu-title {
+      color: #7f8da3;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 10px 10px 6px;
+    }
+    .menu-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      border: 0;
+      border-radius: 6px;
+      padding: 10px;
+      color: #cbd5e1;
+      background: transparent;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: none;
+    }
+    .menu-item.active {
+      background: #24416d;
+      color: #fff;
+    }
+    .menu-item.disabled { color: #64748b; cursor: default; }
+    .main {
+      min-width: 0;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 22px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(14px);
+    }
+    .topbar h1 { font-size: 20px; }
+    .top-actions { display: flex; gap: 9px; flex-wrap: wrap; justify-content: flex-end; }
+    .content { padding: 22px; }
+    .work-panel { display: none; }
+    .work-panel.active { display: block; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .kpi, .panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+    .kpi { padding: 14px; }
+    .kpi b { display: block; font-size: 28px; line-height: 1.1; }
+    .kpi span { display: block; color: var(--muted); font-size: 12px; margin-top: 5px; }
+    .panel { overflow: hidden; }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px;
+      border-bottom: 1px solid var(--line);
+      background: var(--panel-2);
+    }
+    .panel-head h2 { font-size: 17px; }
+    .toolbar {
+      display: grid;
+      grid-template-columns: minmax(220px, 1.2fr) 150px 110px 100px;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+    }
+    .split {
+      display: grid;
+      grid-template-columns: minmax(520px, 1.05fr) minmax(420px, .95fr);
+      gap: 14px;
+      align-items: start;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .stack { display: grid; gap: 12px; }
+    .actions { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 12px; }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .table-wrap { overflow: auto; }
+    table {
+      width: 100%;
+      min-width: 780px;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      background: #f8fafc;
+      color: #475569;
+      font-size: 12px;
+      z-index: 1;
+    }
+    tr.selected td { background: #eff6ff; }
+    tr:hover td { background: #f8fbff; }
+    .question-text {
+      max-width: 460px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.55;
+    }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge.blue { color: #1d4ed8; border-color: #bfdbfe; background: #eff6ff; }
+    .badge.green { color: #047857; border-color: #bbf7d0; background: #f0fdf4; }
+    .badge.amber { color: #92400e; border-color: #fde68a; background: #fffbeb; }
+    .badge.rose { color: #be123c; border-color: #fecdd3; background: #fff1f2; }
+    .pager {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .pager-actions { display: flex; gap: 8px; }
+    .detail {
+      display: grid;
+      gap: 12px;
+      padding: 16px;
+    }
+    .detail-block {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 12px;
+    }
+    .detail-block h3 {
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+    .detail-text { color: #263244; line-height: 1.7; }
+    .result-list { display: grid; gap: 10px; }
+    .case-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 12px;
+    }
+    .case-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+    .case-title { font-weight: 850; line-height: 1.45; }
+    .score {
+      display: inline-flex;
+      min-width: 64px;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 5px 8px;
+      color: #075985;
+      background: #e0f2fe;
+      font-size: 12px;
+      font-weight: 850;
+    }
+    .trace {
+      margin-top: 8px;
+      border-left: 3px solid #bfdbfe;
+      background: #f8fafc;
+      padding: 9px 10px;
+      color: #475569;
+      line-height: 1.65;
+      font-size: 13px;
+    }
+    .empty {
+      min-height: 150px;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      text-align: center;
+      padding: 20px;
+      line-height: 1.65;
+    }
+    .loading { opacity: .72; }
+    pre {
+      margin: 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      min-height: 160px;
+      max-height: 420px;
+      overflow: auto;
+      background: #0f172a;
+      color: #dbeafe;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.55;
+    }
+    @media (max-width: 1180px) {
+      .admin-shell { grid-template-columns: 1fr; }
+      .sidebar {
+        position: relative;
+        height: auto;
+        display: block;
+      }
+      .split { grid-template-columns: 1fr; }
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 760px) {
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .content { padding: 14px; }
+      .toolbar { grid-template-columns: 1fr; }
+      .form-grid, .metric-grid { grid-template-columns: 1fr; }
+      .kpis { grid-template-columns: 1fr; }
+      .pager { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body class="access-locked">
+  <section class="access-gate" aria-label="访问密钥验证">
+    <div class="access-panel">
+      <h1>进入管理后台</h1>
+      <p>后台接口已开启访问保护。验证通过后进入 200 条测试集召回管理页。</p>
+      <form onsubmit="submitAccessKey(event)">
+        <label for="accessKeyInput">访问密钥</label>
+        <input id="accessKeyInput" type="password" autocomplete="current-password" placeholder="请输入访问密钥">
+        <div style="margin-top:12px"><button type="submit">验证并进入</button></div>
+        <div id="accessError" class="access-error" role="status"></div>
+      </form>
+    </div>
+  </section>
+
+  <div class="admin-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">R</span>
+        <span><strong>保险合规后台</strong><span>Recall Admin</span></span>
+      </div>
+      <div class="menu-title">默认菜单</div>
+      <button class="menu-item active" data-panel="recall" onclick="showPanel('recall')"><span>200 条召回</span><span>默认</span></button>
+      <button class="menu-item" data-panel="verify" onclick="showPanel('verify')"><span>召回验证</span><span>话术</span></button>
+      <button class="menu-item" data-panel="evaluate" onclick="showPanel('evaluate')"><span>效果评测</span><span>指标</span></button>
+      <button class="menu-item" data-panel="cases" onclick="showPanel('cases')"><span>案例库</span><span>检索</span></button>
+      <button class="menu-item" data-panel="import" onclick="showPanel('import')"><span>数据导入</span><span>维护</span></button>
+      <button class="menu-item" data-panel="submission" onclick="showPanel('submission')"><span>提交文件</span><span>导出</span></button>
+      <button class="menu-item" data-panel="integrations" onclick="showPanel('integrations')"><span>开源服务</span><span>状态</span></button>
+      <div class="menu-title">快捷入口</div>
+      <a class="menu-item" href="/"><span>返回首页</span><span>介绍页</span></a>
+      <a class="menu-item" href="/static/index_legacy.html"><span>旧版工作台</span><span>兼容</span></a>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">200 条测试集召回</h1>
+          <p id="pageSubtitle" class="muted">按题目 ID 定位、分页查看、逐条运行召回引擎，默认展示多风险标签和相似处罚案例。</p>
+        </div>
+        <div class="top-actions">
+          <button class="ghost" onclick="location.href='/'">返回首页</button>
+          <button class="danger" onclick="clearAccessKey()">锁定</button>
+        </div>
+      </header>
+
+      <section id="panel-recall" class="content work-panel active">
+        <div class="kpis">
+          <div class="kpi"><b id="kpiTotal">-</b><span>测试集总数</span></div>
+          <div class="kpi"><b id="kpiMatched">-</b><span>当前筛选命中</span></div>
+          <div class="kpi"><b id="kpiSelected">-</b><span>当前题目 ID</span></div>
+          <div class="kpi"><b id="kpiRisks">-</b><span>本次召回风险标签</span></div>
+        </div>
+
+        <div class="split">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>测试题表格</h2>
+                <p class="muted">点击行查看详情，点击“召回”直接运行当前召回引擎。</p>
+              </div>
+              <button class="secondary" onclick="loadQuestions(1)">刷新</button>
+            </div>
+            <div class="toolbar">
+              <div>
+                <label>搜索题目内容/场景</label>
+                <input id="queryInput" placeholder="例如：保本保息、培训材料、返佣" onkeydown="submitOnEnter(event)">
+              </div>
+              <div>
+                <label>ID 定位</label>
+                <input id="questionIdInput" placeholder="QT001" onkeydown="submitOnEnter(event)">
+              </div>
+              <div>
+                <label>每页</label>
+                <select id="pageSizeInput" onchange="loadQuestions(1)">
+                  <option value="10">10</option>
+                  <option value="12" selected>12</option>
+                  <option value="20">20</option>
+                  <option value="50">50</option>
+                </select>
+              </div>
+              <div>
+                <label>Top K</label>
+                <select id="topKInput">
+                  <option value="3">3</option>
+                  <option value="5" selected>5</option>
+                  <option value="8">8</option>
+                  <option value="10">10</option>
+                </select>
+              </div>
+            </div>
+            <div class="toolbar" style="grid-template-columns:auto auto 1fr">
+              <button onclick="loadQuestions(1)">查询</button>
+              <button class="ghost" onclick="clearFilters()">清空</button>
+              <span class="muted" id="listHint">等待加载。</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:92px">题目 ID</th>
+                    <th style="width:150px">场景</th>
+                    <th>问题详情</th>
+                    <th style="width:100px">任务</th>
+                    <th style="width:90px">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="questionRows">
+                  <tr><td colspan="5"><div class="empty">正在加载测试集...</div></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="pager">
+              <span id="pagerInfo">第 1 / 1 页</span>
+              <div class="pager-actions">
+                <button class="ghost" onclick="changePage(-1)">上一页</button>
+                <button class="ghost" onclick="changePage(1)">下一页</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>题目详情与召回结果</h2>
+                <p class="muted">风险标签可能有多个，后台会按当前引擎输出完整展示。</p>
+              </div>
+              <button id="recallButton" onclick="runSelectedRecall()" disabled>召回</button>
+            </div>
+            <div id="detailPanel" class="detail">
+              <div class="empty">请选择左侧题目。</div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section id="panel-verify" class="content work-panel">
+        <div class="split">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>召回验证</h2>
+                <p class="muted">输入任意营销话术，调用当前竞赛召回引擎查看风险和案例。</p>
+              </div>
+              <button onclick="debugSearch()">开始召回</button>
+            </div>
+            <div class="detail">
+              <div class="detail-block">
+                <label>待审核话术</label>
+                <textarea id="debugQuery">这款产品是银行和保险公司联合推出的专属储蓄计划，白纸黑字写得很清楚，保本保息，收益比大额存单更稳。</textarea>
+              </div>
+              <div class="form-grid">
+                <div>
+                  <label>Top K</label>
+                  <select id="debugTopK">
+                    <option value="3">3</option>
+                    <option value="5" selected>5</option>
+                    <option value="8">8</option>
+                    <option value="10">10</option>
+                  </select>
+                </div>
+                <div>
+                  <label>快捷样例</label>
+                  <select id="sampleQuery" onchange="fillSampleQuery()">
+                    <option value="">选择一个场景</option>
+                    <option value="这款产品是银行和保险公司联合推出的专属储蓄计划，白纸黑字写得很清楚，保本保息，收益比大额存单更稳。">保本保息/银行储蓄</option>
+                    <option value="培训会上讲师说，客户问是不是保险时不要主动强调保险属性，就说这是长期储蓄计划，收益会比银行高。">培训材料违规</option>
+                    <option value="现在签单可以额外送体检套餐和加油卡，老客户还有内部返现名额，相当于保费打折。">合同外利益/返佣</option>
+                    <option value="别买那家小公司的产品，理赔肯定拖，我们这款是市场第一，保障最好，收益也最确定。">不当比较/绝对化</option>
+                  </select>
+                </div>
+              </div>
+              <div class="actions">
+                <button onclick="debugSearch()">开始召回验证</button>
+                <button class="ghost" onclick="showPanel('cases')">查看案例库</button>
+              </div>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h2>召回结果</h2></div>
+            <div id="debugResult" class="detail"><div class="empty">等待输入话术。</div></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="panel-evaluate" class="content work-panel">
+        <div class="split">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>效果评测</h2>
+                <p class="muted">复用原工作台评测能力，默认评测 valid120。</p>
+              </div>
+              <button onclick="runEvaluation()">开始评测</button>
+            </div>
+            <div class="detail">
+              <div class="form-grid">
+                <div>
+                  <label>数据集</label>
+                  <select id="evalDataset">
+                    <option value="valid120" selected>valid120，T181-T300</option>
+                    <option value="train180">train180，T001-T180</option>
+                    <option value="train180_kfold">train180 K 折</option>
+                    <option value="train">训练集 300</option>
+                    <option value="train_kfold">训练集 K 折</option>
+                    <option value="train_cv">训练集无泄漏 CV</option>
+                    <option value="validation">公开验证 200</option>
+                    <option value="all">全量 500</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Top K</label>
+                  <input id="evalTopK" value="5">
+                </div>
+                <div>
+                  <label>评测数量，0 表示全部</label>
+                  <input id="evalLimit" value="0">
+                </div>
+              </div>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h2>评测结果</h2></div>
+            <div class="detail">
+              <div id="evaluationMetrics" class="metric-grid"></div>
+              <div id="evaluationErrors" class="empty">暂无评测结果。</div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section id="panel-cases" class="content work-panel">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>案例库</h2>
+              <p class="muted">按风险标签或关键词检索处罚案例。</p>
+            </div>
+            <button onclick="loadCases()">查询案例</button>
+          </div>
+          <div class="toolbar" style="grid-template-columns:1fr 1fr auto">
+            <div>
+              <label>风险标签筛选</label>
+              <input id="caseRiskFilter" placeholder="如：合同外利益">
+            </div>
+            <div>
+              <label>关键词</label>
+              <input id="caseQueryFilter" placeholder="案例编号、机构或正文关键词">
+            </div>
+            <div style="align-self:end"><button onclick="loadCases()">查询</button></div>
+          </div>
+          <div id="caseList" class="detail"><div class="empty">暂无案例。</div></div>
+        </section>
+      </section>
+
+      <section id="panel-import" class="content work-panel">
+        <div class="split">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>数据导入</h2>
+                <p class="muted">保留原工作台竞赛数据导入能力。</p>
+              </div>
+              <button onclick="importCompetition()">导入</button>
+            </div>
+            <div class="detail">
+              <div class="detail-block">
+                <label>竞赛配套数据目录</label>
+                <input id="importDataDir" value="测试集/配套数据">
+              </div>
+              <div class="detail-block">
+                <label>导入方式</label>
+                <select id="resetImport">
+                  <option value="true" selected>重建案例库后导入</option>
+                  <option value="false">追加或覆盖同 ID 案例</option>
+                </select>
+              </div>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h2>导入日志</h2></div>
+            <div class="detail"><pre id="importLog">等待导入...</pre></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="panel-submission" class="content work-panel">
+        <div class="split">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>提交文件</h2>
+                <p class="muted">生成并下载当前检索提交文件。</p>
+              </div>
+              <button onclick="generateSubmission()">生成</button>
+            </div>
+            <div class="detail">
+              <div class="detail-block">
+                <label>输出路径</label>
+                <input id="submissionPath" value="outputs/retrieval_submission.jsonl">
+              </div>
+              <div class="detail-block">
+                <label>每题返回案例数</label>
+                <input id="submissionTopK" value="3">
+              </div>
+              <div class="actions">
+                <button onclick="generateSubmission()">生成提交文件</button>
+                <button class="ghost" onclick="downloadSubmission()">下载当前文件</button>
+              </div>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h2>生成结果</h2></div>
+            <div id="submissionResult" class="detail"><div class="empty">尚未生成提交文件。</div></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="panel-integrations" class="content work-panel">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>开源服务</h2>
+              <p class="muted">查看 RAGFlow、GraphRAG、Dify、KAG 等组件状态。</p>
+            </div>
+            <button onclick="loadIntegrations()">刷新状态</button>
+          </div>
+          <div id="integrationList" class="detail"><div class="empty">等待加载。</div></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const defaultDataDir = '测试集/配套数据';
+    const accessStorageKey = 'insuranceComplianceAccessKey';
+    const panelMeta = {
+      recall: ['200 条测试集召回', '按题目 ID 定位、分页查看、逐条运行召回引擎，默认展示多风险标签和相似处罚案例。'],
+      verify: ['召回验证', '输入任意营销话术，查看风险标签、相似案例、证据和整改建议。'],
+      evaluate: ['效果评测', '运行训练集、验证集或公开验证集评测，查看召回和排序指标。'],
+      cases: ['案例库', '检索和筛选处罚案例，支持按风险标签和关键词查看。'],
+      import: ['数据导入', '导入或重建竞赛案例库数据。'],
+      submission: ['提交文件', '生成并下载当前检索提交文件。'],
+      integrations: ['开源服务', '查看本地开源组件集成状态。']
+    };
+    let accessKey = readStoredAccessKey();
+    let state = {page: 1, pageSize: 12, total: 0, totalPages: 1, allTotal: 0, items: [], selectedId: '', latestRecall: null};
+
+    function readStoredAccessKey() {
+      return localStorage.getItem(accessStorageKey) || sessionStorage.getItem(accessStorageKey) || '';
+    }
+
+    function storeAccessKey(key) {
+      localStorage.setItem(accessStorageKey, key);
+      sessionStorage.setItem(accessStorageKey, key);
+    }
+
+    function clearStoredAccessKey() {
+      localStorage.removeItem(accessStorageKey);
+      sessionStorage.removeItem(accessStorageKey);
+    }
+
+    function accessHeaders() {
+      return accessKey ? {'X-Access-Key': accessKey} : {};
+    }
+
+    function setAccessMessage(message) {
+      const target = document.getElementById('accessError');
+      if (target) target.textContent = message || '';
+    }
+
+    function lockAccess(message = '') {
+      document.body.classList.add('access-locked');
+      document.body.classList.remove('access-open');
+      if (message) setAccessMessage(message);
+    }
+
+    function openAccess() {
+      document.body.classList.add('access-open');
+      document.body.classList.remove('access-locked');
+      setAccessMessage('');
+    }
+
+    async function initializeAccess() {
+      try {
+        const res = await fetch('/api/access/status', {credentials: 'same-origin', headers: accessHeaders()});
+        const data = await res.json();
+        if (!data.required || data.authenticated) {
+          openAccess();
+          await loadQuestions(1);
+        } else {
+          lockAccess();
+          document.getElementById('accessKeyInput')?.focus();
+        }
+      } catch (error) {
+        lockAccess('访问状态检查失败，请稍后重试。');
+      }
+    }
+
+    async function submitAccessKey(event) {
+      event.preventDefault();
+      const key = (document.getElementById('accessKeyInput')?.value || '').trim();
+      if (!key) {
+        setAccessMessage('请输入访问密钥。');
+        return;
+      }
+      setAccessMessage('正在验证...');
+      try {
+        const res = await fetch('/api/access/verify', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({key})
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || '访问密钥不正确');
+        accessKey = key;
+        storeAccessKey(key);
+        openAccess();
+        await loadQuestions(1);
+      } catch (error) {
+        accessKey = '';
+        clearStoredAccessKey();
+        lockAccess(error.message || '访问密钥不正确');
+      }
+    }
+
+    async function clearAccessKey() {
+      accessKey = '';
+      clearStoredAccessKey();
+      try {
+        await fetch('/api/access/logout', {method: 'POST', credentials: 'same-origin'});
+      } catch (error) {
+        console.warn(error);
+      }
+      lockAccess('已锁定，请重新输入访问密钥。');
+    }
+
+    async function request(url, options = {}) {
+      const headers = new Headers(options.headers || {});
+      if (accessKey) headers.set('X-Access-Key', accessKey);
+      const res = await fetch(url, {...options, headers, credentials: 'same-origin'});
+      const contentType = res.headers.get('content-type') || '';
+      const data = contentType.includes('application/json') ? await res.json() : await res.text();
+      if (res.status === 401) {
+        accessKey = '';
+        clearStoredAccessKey();
+        lockAccess(data.detail || '访问密钥无效或会话已过期。');
+      }
+      if (!res.ok) throw new Error(data.detail || data || '请求失败');
+      return data;
+    }
+
+    function post(url, body) {
+      return request(url, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(body)
+      });
+    }
+
+    function showPanel(name) {
+      document.querySelectorAll('.work-panel').forEach(panel => panel.classList.remove('active'));
+      document.getElementById(`panel-${name}`)?.classList.add('active');
+      document.querySelectorAll('.menu-item[data-panel]').forEach(item => {
+        item.classList.toggle('active', item.dataset.panel === name);
+      });
+      const meta = panelMeta[name] || panelMeta.recall;
+      document.getElementById('pageTitle').textContent = meta[0];
+      document.getElementById('pageSubtitle').textContent = meta[1];
+      if (name === 'cases') loadCases(false);
+      if (name === 'integrations') loadIntegrations(false);
+    }
+
+    async function loadQuestions(page = 1) {
+      const rows = document.getElementById('questionRows');
+      rows.innerHTML = '<tr><td colspan="5"><div class="empty">正在加载测试集...</div></td></tr>';
+      const pageSize = Number(document.getElementById('pageSizeInput').value || 12);
+      const params = new URLSearchParams({
+        data_dir: defaultDataDir,
+        page: String(page),
+        page_size: String(pageSize),
+        query: document.getElementById('queryInput').value || '',
+        question_id: document.getElementById('questionIdInput').value || ''
+      });
+      try {
+        const data = await request(`/api/competition/test-questions?${params.toString()}`);
+        state = {
+          ...state,
+          page: data.page || 1,
+          pageSize: data.page_size || pageSize,
+          total: data.total || 0,
+          totalPages: data.total_pages || 1,
+          allTotal: data.all_total || data.total || 0,
+          items: data.items || []
+        };
+        const visible = state.items.some(item => item.question_id === state.selectedId);
+        if (!visible) state.selectedId = state.items[0]?.question_id || '';
+        renderRows();
+        updateKpis();
+        if (state.selectedId) renderDetail(getSelectedQuestion());
+        else renderEmptyDetail('没有匹配的测试题，请调整搜索条件。');
+      } catch (error) {
+        rows.innerHTML = `<tr><td colspan="5"><div class="empty">${escapeHtml(error.message)}</div></td></tr>`;
+        renderEmptyDetail(error.message);
+      }
+    }
+
+    function renderRows() {
+      const rows = document.getElementById('questionRows');
+      if (!state.items.length) {
+        rows.innerHTML = '<tr><td colspan="5"><div class="empty">没有匹配的测试题。</div></td></tr>';
+      } else {
+        rows.innerHTML = state.items.map(item => `
+          <tr class="${item.question_id === state.selectedId ? 'selected' : ''}" onclick="selectQuestion('${escapeAttr(item.question_id)}')">
+            <td><strong>${escapeHtml(item.question_id)}</strong></td>
+            <td>${escapeHtml(item.scene || '-')}</td>
+            <td><div class="question-text">${escapeHtml(item.query_text)}</div></td>
+            <td><span class="badge">${escapeHtml(item.task_type || 'retrieval')}</span></td>
+            <td><button onclick="event.stopPropagation(); runRecall('${escapeAttr(item.question_id)}')">召回</button></td>
+          </tr>
+        `).join('');
+      }
+      document.getElementById('pagerInfo').textContent = `第 ${state.page} / ${state.totalPages} 页`;
+      document.getElementById('listHint').textContent = `当前筛选命中 ${state.total} 条，测试集总数 ${state.allTotal} 条。`;
+    }
+
+    function updateKpis() {
+      document.getElementById('kpiTotal').textContent = state.allTotal || '-';
+      document.getElementById('kpiMatched').textContent = state.total || '-';
+      document.getElementById('kpiSelected').textContent = state.selectedId || '-';
+      document.getElementById('kpiRisks').textContent = state.latestRecall ? (state.latestRecall.risk_types || []).length : '-';
+      document.getElementById('recallButton').disabled = !state.selectedId;
+    }
+
+    function selectQuestion(questionId) {
+      state.selectedId = questionId;
+      renderRows();
+      state.latestRecall = null;
+      updateKpis();
+      renderDetail(getSelectedQuestion());
+    }
+
+    function getSelectedQuestion() {
+      return state.items.find(item => item.question_id === state.selectedId);
+    }
+
+    function renderEmptyDetail(message) {
+      document.getElementById('detailPanel').innerHTML = `<div class="empty">${escapeHtml(message)}</div>`;
+      document.getElementById('recallButton').disabled = true;
+    }
+
+    function renderDetail(question) {
+      if (!question) {
+        renderEmptyDetail('请选择左侧题目。');
+        return;
+      }
+      document.getElementById('detailPanel').innerHTML = `
+        <div class="detail-block">
+          <h3>${escapeHtml(question.question_id)} 题目详情</h3>
+          <div class="badge-row" style="margin-bottom:8px">
+            <span class="badge blue">${escapeHtml(question.scene || '营销宣传材料/销售话术审核')}</span>
+            <span class="badge">${escapeHtml(question.task_type || 'retrieval')}</span>
+          </div>
+          <div class="detail-text">${escapeHtml(question.query_text)}</div>
+        </div>
+        <div class="detail-block">
+          <h3>任务要求</h3>
+          <div class="detail-text">${escapeHtml(question.instruction || '请从处罚案例库中检索最相似的处罚案例，并返回风险类型、案例编号、相似理由和整改建议。')}</div>
+        </div>
+        <div><button onclick="runRecall('${escapeAttr(question.question_id)}')">运行召回</button></div>
+      `;
+    }
+
+    function runSelectedRecall() {
+      if (state.selectedId) runRecall(state.selectedId);
+    }
+
+    async function runRecall(questionId) {
+      state.selectedId = questionId;
+      renderRows();
+      const question = state.items.find(item => item.question_id === questionId);
+      document.getElementById('detailPanel').innerHTML = `
+        ${question ? recallQuestionHtml(question) : ''}
+        <div class="empty loading">正在调用当前召回引擎...</div>
+      `;
+      try {
+        const data = await post('/api/competition/test-questions/recall', {
+          data_dir: defaultDataDir,
+          question_id: questionId,
+          top_k: Number(document.getElementById('topKInput').value || 5)
+        });
+        state.latestRecall = data;
+        updateKpis();
+        renderRecall(data);
+      } catch (error) {
+        renderEmptyDetail(error.message);
+      }
+    }
+
+    function recallQuestionHtml(question) {
+      return `
+        <div class="detail-block">
+          <h3>${escapeHtml(question.question_id)} 题目详情</h3>
+          <div class="detail-text">${escapeHtml(question.query_text)}</div>
+        </div>
+      `;
+    }
+
+    function renderRecall(data) {
+      const question = data.question || {};
+      const risks = data.risk_types || [];
+      const candidates = data.risk_candidates || [];
+      const matches = data.matches || [];
+      document.getElementById('detailPanel').innerHTML = `
+        ${recallQuestionHtml(question)}
+        <div class="detail-block">
+          <h3>风险标签</h3>
+          <div class="badge-row">${risks.map(risk => `<span class="badge green">${escapeHtml(risk)}</span>`).join('') || '<span class="badge amber">其他</span>'}</div>
+          <div class="trace">${candidates.slice(0, 6).map(item => {
+            const words = (item.trigger_words || []).slice(0, 5).join('、');
+            return `${escapeHtml(item.risk_type || '')}${item.score !== undefined ? `：${escapeHtml(formatNumber(item.score))}` : ''}${words ? `，触发词：${escapeHtml(words)}` : ''}`;
+          }).join('<br>') || '暂无风险候选明细。'}</div>
+        </div>
+        <div class="detail-block">
+          <h3>整改建议</h3>
+          <div class="detail-text">${escapeHtml(data.suggestion || '')}</div>
+        </div>
+        <div class="detail-block">
+          <h3>召回链路组件</h3>
+          <div class="badge-row">${(data.route_trace || []).map(item => `<span class="badge blue">${escapeHtml(item.component || '')}</span>`).join('')}</div>
+          ${(data.route_trace || []).slice(0, 4).map(item => `<div class="trace"><strong>${escapeHtml(item.component || '')}</strong><br>${escapeHtml(item.action || '')}</div>`).join('')}
+        </div>
+        <div class="detail-block">
+          <h3>相似处罚案例</h3>
+          <div class="result-list">${matches.map((match, index) => caseHtml(match, index + 1)).join('') || '<div class="empty">未召回到相似案例。</div>'}</div>
+        </div>
+      `;
+    }
+
+    function caseHtml(match, rank) {
+      const evidence = match.evidence || [];
+      const tags = match.tags || match.risk_tags || match.matched_risk_tags || [];
+      return `
+        <article class="case-card">
+          <div class="case-head">
+            <div>
+              <div class="case-title">#${rank} ${escapeHtml(match.external_id || match.case_id)} ｜ ${escapeHtml(match.title || '')}</div>
+              <p class="muted">${escapeHtml(match.organization || '')} ${escapeHtml(match.regulator || '')}</p>
+            </div>
+            <span class="score">Score ${escapeHtml(match.score ?? '-')}</span>
+          </div>
+          <div class="badge-row">${tagList(tags)}</div>
+          <div class="trace"><strong>相似召回原因</strong><br>${escapeHtml(match.reason || (match.recall_path || []).join('；'))}</div>
+          ${evidence.slice(0, 3).map(item => `<div class="trace"><strong>${escapeHtml(item.evidence_hint || item.source_type || '证据片段')}</strong><br>${escapeHtml(item.text || '')}</div>`).join('')}
+        </article>
+      `;
+    }
+
+    function fillSampleQuery() {
+      const value = document.getElementById('sampleQuery').value;
+      if (value) document.getElementById('debugQuery').value = value;
+    }
+
+    async function debugSearch() {
+      const target = document.getElementById('debugResult');
+      target.innerHTML = '<div class="empty loading">正在召回、重排和生成证据...</div>';
+      try {
+        const data = await post('/api/competition/search', {
+          data_dir: defaultDataDir,
+          query_text: document.getElementById('debugQuery').value,
+          top_k: Number(document.getElementById('debugTopK').value || 5)
+        });
+        target.innerHTML = searchResultHtml(data);
+      } catch (error) {
+        target.innerHTML = `<div class="empty">${escapeHtml(error.message)}</div>`;
+      }
+    }
+
+    function searchResultHtml(data) {
+      return `
+        <div class="detail-block">
+          <h3>风险标签</h3>
+          <div class="badge-row">${(data.risk_types || []).map(risk => `<span class="badge green">${escapeHtml(risk)}</span>`).join('') || '<span class="badge amber">其他</span>'}</div>
+        </div>
+        <div class="detail-block">
+          <h3>整改建议</h3>
+          <div class="detail-text">${escapeHtml(data.suggestion || '')}</div>
+        </div>
+        <div class="detail-block">
+          <h3>召回链路</h3>
+          ${(data.route_trace || []).map(item => `<div class="trace"><strong>${escapeHtml(item.component || '')}</strong><br>${escapeHtml(item.action || '')}</div>`).join('') || '<div class="muted">暂无链路信息。</div>'}
+        </div>
+        <div class="detail-block">
+          <h3>相似处罚案例</h3>
+          <div class="result-list">${(data.matches || []).map((match, index) => caseHtml(match, index + 1)).join('') || '<div class="empty">未检索到案例。</div>'}</div>
+        </div>
+      `;
+    }
+
+    async function runEvaluation() {
+      const metrics = document.getElementById('evaluationMetrics');
+      const errors = document.getElementById('evaluationErrors');
+      metrics.innerHTML = '';
+      errors.innerHTML = '<div class="empty loading">正在运行评测...</div>';
+      try {
+        const data = await post('/api/competition/evaluate', {
+          data_dir: defaultDataDir,
+          top_k: Number(document.getElementById('evalTopK').value || 5),
+          limit: Number(document.getElementById('evalLimit').value || 0),
+          dataset: document.getElementById('evalDataset').value || 'valid120'
+        });
+        renderEvaluation(data);
+      } catch (error) {
+        errors.innerHTML = `<div class="empty">${escapeHtml(error.message)}</div>`;
+      }
+    }
+
+    function renderEvaluation(data) {
+      const m = data.metrics || {};
+      document.getElementById('evaluationMetrics').innerHTML = [
+        metricTile('数据集', data.dataset || '-', `${m.total || 0} 条样本`),
+        metricTile('Recall@1', percent(m.recall_at_1), 'Top1 命中'),
+        metricTile('Recall@5', percent(m.recall_at_5), 'Top5 命中'),
+        metricTile('Recall@10', percent(m.recall_at_10), 'Top10 命中'),
+        metricTile('MRR', formatNumber(m.mrr), `错例 ${data.error_count || 0} 条`),
+        metricTile('Risk F1', percent(m.risk_f1), '风险识别')
+      ].join('');
+      document.getElementById('evaluationErrors').innerHTML = errorTable((data.errors || []).slice(0, 12));
+    }
+
+    function metricTile(label, value, note) {
+      return `<div class="kpi"><b>${escapeHtml(value ?? '-')}</b><span>${escapeHtml(label)} · ${escapeHtml(note || '')}</span></div>`;
+    }
+
+    function errorTable(errors) {
+      if (!errors.length) return '<div class="empty">暂无错例，或者尚未运行评测。</div>';
+      return `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Query</th><th>标准</th><th>预测</th><th>命中</th><th>诊断</th></tr></thead>
+            <tbody>${errors.map(item => `
+              <tr>
+                <td><strong>${escapeHtml(item.query_id)}</strong><div class="question-text">${escapeHtml(item.query_text)}</div></td>
+                <td>${escapeHtml(item.expected_risk_type || '-')}<div class="muted">${escapeHtml((item.gold_cases || []).join('、'))}</div></td>
+                <td>${escapeHtml(item.predicted_risk_type || '-')}<div class="muted">${escapeHtml((item.top_cases || []).slice(0, 3).map(c => c.case_id).join('、'))}</div></td>
+                <td>${item.hit_rank ? `<span class="badge amber">第 ${escapeHtml(item.hit_rank)} 位</span>` : '<span class="badge rose">未命中</span>'}</td>
+                <td>${escapeHtml(item.diagnosis || '')}</td>
+              </tr>
+            `).join('')}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    async function loadCases(showError = true) {
+      const target = document.getElementById('caseList');
+      target.innerHTML = '<div class="empty loading">正在加载案例...</div>';
+      const params = new URLSearchParams({
+        limit: '24',
+        risk_tag: document.getElementById('caseRiskFilter')?.value || '',
+        query: document.getElementById('caseQueryFilter')?.value || ''
+      });
+      try {
+        const data = await request(`/api/competition/cases?${params.toString()}`);
+        target.innerHTML = caseListHtml(data.items || []);
+      } catch (error) {
+        if (showError) target.innerHTML = `<div class="empty">${escapeHtml(error.message)}</div>`;
+      }
+    }
+
+    function caseListHtml(items) {
+      if (!items.length) return '<div class="empty">暂无案例。可以先导入竞赛数据，或调整筛选条件。</div>';
+      return `<div class="stack">${items.map(item => `
+        <article class="case-card">
+          <div class="case-head">
+            <div>
+              <div class="case-title">${escapeHtml(item.case_id || item.external_id)} ｜ ${escapeHtml(item.party_name || item.organization || '处罚案例')}</div>
+              <p class="muted">${escapeHtml(item.regulator || '')} ${escapeHtml(item.penalty_doc_no || '')}</p>
+            </div>
+            <button class="ghost" onclick="debugCase('${escapeAttr(item.case_id || item.external_id)}')">验证</button>
+          </div>
+          <div class="badge-row">${tagList(item.risk_tags || item.tags || [])}</div>
+          <div class="trace">${escapeHtml(item.violation_behavior || item.case_summary || item.title || '')}</div>
+        </article>
+      `).join('')}</div>`;
+    }
+
+    function debugCase(caseId) {
+      document.getElementById('debugQuery').value = `请检索与案例 ${caseId} 相似的保险营销违规话术，重点关注其风险类型和处罚事实。`;
+      showPanel('verify');
+    }
+
+    async function importCompetition() {
+      const target = document.getElementById('importLog');
+      target.textContent = '正在导入竞赛案例...';
+      try {
+        const data = await post('/api/competition/import', {
+          data_dir: document.getElementById('importDataDir').value || defaultDataDir,
+          reset: document.getElementById('resetImport').value === 'true'
+        });
+        target.textContent = JSON.stringify(data, null, 2);
+      } catch (error) {
+        target.textContent = error.message;
+      }
+    }
+
+    async function generateSubmission() {
+      const target = document.getElementById('submissionResult');
+      target.innerHTML = '<div class="empty loading">正在生成提交文件...</div>';
+      try {
+        const data = await post('/api/competition/submission/generate', {
+          data_dir: defaultDataDir,
+          output_path: document.getElementById('submissionPath').value,
+          top_k: Number(document.getElementById('submissionTopK').value || 3)
+        });
+        target.innerHTML = submissionHtml(data);
+      } catch (error) {
+        target.innerHTML = `<div class="empty">${escapeHtml(error.message)}</div>`;
+      }
+    }
+
+    function submissionHtml(data) {
+      const valid = data.valid || {};
+      return `
+        <div class="detail-block">
+          <h3>提交文件已生成</h3>
+          <div class="detail-text">${escapeHtml(data.output_path || '')}</div>
+          <div class="trace">行数：${escapeHtml(valid.line_count ?? data.line_count ?? '-')}；问题数：${escapeHtml(data.question_count ?? '-')}；状态：${valid.ok ? '校验通过' : '待校验'}</div>
+        </div>
+      `;
+    }
+
+    async function downloadSubmission() {
+      const path = document.getElementById('submissionPath').value;
+      const url = `/api/competition/submission/download?path=${encodeURIComponent(path)}`;
+      const res = await fetch(url, {credentials: 'same-origin', headers: accessHeaders()});
+      if (res.status === 401) {
+        clearStoredAccessKey();
+        accessKey = '';
+        lockAccess('访问密钥无效或会话已过期。');
+        return;
+      }
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        alert(data.detail || '下载失败');
+        return;
+      }
+      const blob = await res.blob();
+      const href = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = href;
+      link.download = path.split('/').pop() || 'retrieval_submission.jsonl';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(href);
+    }
+
+    async function loadIntegrations(showError = true) {
+      const target = document.getElementById('integrationList');
+      target.innerHTML = '<div class="empty loading">正在加载组件状态...</div>';
+      try {
+        const data = await request('/api/integrations/status');
+        const items = data.components || [];
+        target.innerHTML = items.length ? `<div class="stack">${items.map(item => `
+          <article class="case-card">
+            <div class="case-head">
+              <div>
+                <div class="case-title">${escapeHtml(item.name || item.component)}</div>
+                <p class="muted">${escapeHtml(item.role || item.url || '')}</p>
+              </div>
+              <span class="badge ${item.ok || item.status === 'online' ? 'green' : 'amber'}">${escapeHtml(item.status || (item.ok ? 'online' : 'offline'))}</span>
+            </div>
+            <div class="trace">${escapeHtml(item.note || item.detail || '')}</div>
+          </article>
+        `).join('')}</div>` : '<div class="empty">暂无开源服务状态。</div>';
+      } catch (error) {
+        if (showError) target.innerHTML = `<div class="empty">${escapeHtml(error.message)}</div>`;
+      }
+    }
+
+    function changePage(delta) {
+      const next = Math.max(1, Math.min(state.totalPages, state.page + delta));
+      if (next !== state.page) loadQuestions(next);
+    }
+
+    function clearFilters() {
+      document.getElementById('queryInput').value = '';
+      document.getElementById('questionIdInput').value = '';
+      loadQuestions(1);
+    }
+
+    function submitOnEnter(event) {
+      if (event.key === 'Enter') loadQuestions(1);
+    }
+
+    function tagList(tags) {
+      const list = Array.isArray(tags) ? tags : String(tags || '').split(/[、,;；]/).filter(Boolean);
+      return list.map(tag => `<span class="badge">${escapeHtml(tag)}</span>`).join('');
+    }
+
+    function formatNumber(value) {
+      if (value === undefined || value === null || value === '-') return '-';
+      return Number(value).toFixed(4).replace(/0+$/, '').replace(/\.$/, '');
+    }
+
+    function percent(value) {
+      if (value === undefined || value === null || value === '-') return '-';
+      return `${Math.round(Number(value) * 10000) / 100}%`;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[char]));
+    }
+
+    function escapeAttr(value) {
+      return escapeHtml(value).replace(/`/g, '&#96;');
+    }
+
+    initializeAccess();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1342 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>保险合规 RAG 项目过程复盘</title>
+  <style>
+    :root {
+      --paper: #f7f4ed;
+      --paper-2: #fffdf8;
+      --ink: #171717;
+      --muted: #62615d;
+      --line: #ded8ca;
+      --green: #0f766e;
+      --blue: #2563eb;
+      --amber: #b45309;
+      --rose: #be123c;
+      --dark: #111827;
+      --soft-green: #dff3ee;
+      --soft-blue: #e5ecff;
+      --soft-amber: #fff0d4;
+      --soft-rose: #ffe2e8;
+      --shadow: 0 20px 50px rgba(36, 30, 18, .14);
+    }
+
+    * { box-sizing: border-box; }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      overflow: hidden;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      letter-spacing: 0;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-image:
+        linear-gradient(rgba(17, 24, 39, .055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(17, 24, 39, .045) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    button {
+      border: 0;
+      padding: 0;
+      font: inherit;
+      color: inherit;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .deck {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .slides {
+      width: 100%;
+      height: 100%;
+      transition: transform .58s cubic-bezier(.22, .72, .17, 1);
+      will-change: transform;
+    }
+
+    .slide {
+      position: relative;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      width: 100%;
+      height: 100vh;
+      min-height: 100vh;
+      padding: 42px 104px 42px 58px;
+      overflow: hidden;
+    }
+
+    .slide::after {
+      content: attr(data-index);
+      position: absolute;
+      left: 58px;
+      bottom: 26px;
+      color: rgba(23, 23, 23, .16);
+      font-size: 76px;
+      line-height: 1;
+      font-weight: 900;
+      pointer-events: none;
+    }
+
+    .slide.dark {
+      color: #f8fafc;
+      background: var(--dark);
+    }
+
+    .slide.dark::after { color: rgba(255, 255, 255, .12); }
+
+    .slide-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      min-height: 34px;
+      margin-bottom: 26px;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .dark .kicker { color: #bac4d3; }
+
+    .mark {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .mark.blue { background: var(--blue); }
+    .mark.amber { background: var(--amber); }
+    .mark.rose { background: var(--rose); }
+
+    .stamp {
+      border: 1px solid currentColor;
+      border-radius: 8px;
+      padding: 7px 10px;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .dark .stamp { color: #7dd3fc; }
+
+    h1,
+    h2,
+    h3,
+    p { margin: 0; }
+
+    h1 {
+      max-width: 920px;
+      font-size: 64px;
+      line-height: 1.02;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      max-width: 880px;
+      font-size: 43px;
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      font-size: 20px;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      max-width: 850px;
+      color: var(--muted);
+      font-size: 20px;
+      line-height: 1.7;
+    }
+
+    .dark .lead,
+    .dark .muted { color: #cbd5e1; }
+
+    .muted {
+      color: var(--muted);
+      line-height: 1.62;
+    }
+
+    .content {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      align-content: center;
+      gap: 26px;
+      min-height: 0;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(360px, .82fr);
+      gap: 42px;
+      align-items: center;
+    }
+
+    .split.wide-right {
+      grid-template-columns: minmax(360px, .76fr) minmax(0, 1.08fr);
+    }
+
+    .grid-2,
+    .grid-3,
+    .grid-4 {
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .tile,
+    .metric,
+    .timeline-item,
+    .step,
+    .lesson,
+    .stack-item {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 253, 248, .78);
+      box-shadow: 0 12px 28px rgba(40, 32, 20, .06);
+    }
+
+    .dark .tile,
+    .dark .metric,
+    .dark .timeline-item,
+    .dark .step,
+    .dark .lesson,
+    .dark .stack-item {
+      border-color: rgba(255, 255, 255, .16);
+      background: rgba(255, 255, 255, .065);
+      box-shadow: none;
+    }
+
+    .tile {
+      min-height: 130px;
+      padding: 20px;
+    }
+
+    .tile h3,
+    .stack-item h3,
+    .lesson h3 {
+      margin-bottom: 10px;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      border-radius: 8px;
+      padding: 6px 9px;
+      color: #17302c;
+      background: var(--soft-green);
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .tag.blue { color: #17306b; background: var(--soft-blue); }
+    .tag.amber { color: #60370c; background: var(--soft-amber); }
+    .tag.rose { color: #74162b; background: var(--soft-rose); }
+    .dark .tag { color: #dffcf5; background: rgba(20, 184, 166, .18); }
+    .dark .tag.blue { color: #dbe8ff; background: rgba(37, 99, 235, .22); }
+    .dark .tag.amber { color: #fff0d4; background: rgba(180, 83, 9, .24); }
+    .dark .tag.rose { color: #ffe2e8; background: rgba(190, 18, 60, .22); }
+
+    .metric {
+      display: grid;
+      align-content: space-between;
+      min-height: 132px;
+      padding: 18px;
+    }
+
+    .metric strong {
+      display: block;
+      color: var(--green);
+      font-size: 40px;
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .metric.blue strong { color: var(--blue); }
+    .metric.amber strong { color: var(--amber); }
+    .metric.rose strong { color: var(--rose); }
+    .dark .metric strong { color: #5eead4; }
+    .dark .metric.blue strong { color: #93c5fd; }
+    .dark .metric.amber strong { color: #fcd34d; }
+    .dark .metric.rose strong { color: #fda4af; }
+
+    .metric span {
+      margin-top: 10px;
+      color: var(--muted);
+      line-height: 1.45;
+      font-size: 14px;
+    }
+
+    .dark .metric span { color: #cbd5e1; }
+
+    .hero-visual {
+      position: relative;
+      min-height: 460px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper-2);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .hero-visual img {
+      width: 100%;
+      height: 100%;
+      min-height: 460px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .caption {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 18px;
+      border-radius: 8px;
+      padding: 14px 16px;
+      color: #f8fafc;
+      background: rgba(17, 24, 39, .88);
+      line-height: 1.55;
+      font-size: 14px;
+    }
+
+    .data-band {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .data-list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .data-list li {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 14px;
+      align-items: start;
+      border-bottom: 1px solid var(--line);
+      padding: 10px 0;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .data-list strong {
+      color: var(--ink);
+      font-size: 18px;
+    }
+
+    .dark .data-list li { border-color: rgba(255, 255, 255, .14); color: #cbd5e1; }
+    .dark .data-list strong { color: #f8fafc; }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .step {
+      position: relative;
+      min-height: 160px;
+      padding: 18px;
+    }
+
+    .step:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      right: -10px;
+      top: 50%;
+      width: 18px;
+      height: 2px;
+      background: var(--line);
+    }
+
+    .step .num {
+      display: inline-grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      color: #fff;
+      background: var(--green);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .step:nth-child(2) .num { background: var(--blue); }
+    .step:nth-child(3) .num { background: var(--amber); }
+    .step:nth-child(4) .num { background: var(--rose); }
+    .step:nth-child(5) .num { background: var(--dark); }
+    .dark .step:nth-child(5) .num { background: #475569; }
+
+    .stack-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .stack-item {
+      min-height: 150px;
+      padding: 18px;
+    }
+
+    .timeline {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .timeline-item {
+      min-height: 176px;
+      padding: 16px;
+    }
+
+    .timeline-item small {
+      display: inline-block;
+      margin-bottom: 12px;
+      color: var(--green);
+      font-weight: 900;
+    }
+
+    .timeline-item:nth-child(2) small,
+    .timeline-item:nth-child(5) small { color: var(--blue); }
+    .timeline-item:nth-child(3) small,
+    .timeline-item:nth-child(6) small { color: var(--amber); }
+    .timeline-item:nth-child(4) small { color: var(--rose); }
+
+    .timeline-item b {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 17px;
+      line-height: 1.25;
+    }
+
+    .timeline-item p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .chart {
+      display: grid;
+      gap: 13px;
+      margin-top: 4px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 108px 1fr 66px;
+      gap: 12px;
+      align-items: center;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .bar-track {
+      height: 14px;
+      border-radius: 8px;
+      background: #e7e0d2;
+      overflow: hidden;
+    }
+
+    .bar {
+      height: 100%;
+      border-radius: 8px;
+      background: var(--green);
+    }
+
+    .bar.blue { background: var(--blue); }
+    .bar.amber { background: var(--amber); }
+    .bar.rose { background: var(--rose); }
+
+    .lessons {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .lesson {
+      min-height: 168px;
+      padding: 18px;
+    }
+
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 22px;
+      background: rgba(255, 253, 248, .8);
+    }
+
+    .panel.dark-panel {
+      color: #f8fafc;
+      border-color: rgba(255, 255, 255, .14);
+      background: #111827;
+    }
+
+    .panel h3 { margin-bottom: 14px; }
+
+    .big-number {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--green);
+      font-size: 56px;
+      line-height: 1;
+      font-weight: 900;
+    }
+
+    .panel.dark-panel .big-number { color: #5eead4; }
+
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .mini-table th,
+    .mini-table td {
+      border-bottom: 1px solid var(--line);
+      padding: 10px 0;
+      text-align: left;
+    }
+
+    .mini-table th {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .dark-panel .mini-table th,
+    .dark-panel .mini-table td {
+      border-color: rgba(255, 255, 255, .16);
+    }
+
+    .dark-panel .mini-table th { color: #bac4d3; }
+
+    .screenshot-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 230px;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .shot,
+    .phone-shot {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #0b111c;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .shot {
+      aspect-ratio: 16 / 9;
+    }
+
+    .phone-shot {
+      width: 100%;
+      aspect-ratio: 9 / 16;
+    }
+
+    .shot img,
+    .phone-shot img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .quote {
+      max-width: 980px;
+      border-left: 5px solid var(--green);
+      padding-left: 22px;
+      font-size: 31px;
+      line-height: 1.4;
+      font-weight: 800;
+    }
+
+    .pager {
+      position: fixed;
+      z-index: 10;
+      top: 50%;
+      right: 24px;
+      display: grid;
+      gap: 8px;
+      transform: translateY(-50%);
+    }
+
+    .pager button {
+      display: grid;
+      grid-template-columns: 22px 72px;
+      gap: 8px;
+      align-items: center;
+      width: 112px;
+      min-height: 32px;
+      border: 1px solid rgba(23, 23, 23, .12);
+      border-radius: 8px;
+      padding: 5px 7px;
+      color: var(--muted);
+      background: rgba(255, 253, 248, .72);
+      box-shadow: 0 8px 18px rgba(40, 32, 20, .06);
+      text-align: left;
+    }
+
+    .pager b {
+      display: grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      color: #fff;
+      background: #9ca3af;
+      font-size: 11px;
+      line-height: 1;
+    }
+
+    .pager span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .pager button.active {
+      color: var(--ink);
+      border-color: rgba(15, 118, 110, .42);
+      background: var(--paper-2);
+    }
+
+    .pager button.active b { background: var(--green); }
+
+    .nav-arrows {
+      position: fixed;
+      z-index: 12;
+      right: 29px;
+      bottom: 24px;
+      display: grid;
+      grid-template-columns: 38px 38px;
+      gap: 8px;
+    }
+
+    .nav-arrows button {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border: 1px solid rgba(23, 23, 23, .14);
+      border-radius: 8px;
+      color: var(--ink);
+      background: var(--paper-2);
+      box-shadow: 0 8px 18px rgba(40, 32, 20, .08);
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .progress {
+      position: fixed;
+      z-index: 11;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 4px;
+      background: rgba(23, 23, 23, .08);
+    }
+
+    .progress span {
+      display: block;
+      width: 10%;
+      height: 100%;
+      background: var(--green);
+      transition: width .35s ease;
+    }
+
+    .counter {
+      position: fixed;
+      z-index: 11;
+      left: 24px;
+      top: 24px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    @media (max-width: 1100px) {
+      .slide {
+        padding: 40px 86px 40px 38px;
+      }
+
+      .split,
+      .split.wide-right,
+      .data-band,
+      .compare,
+      .screenshot-row {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-visual,
+      .hero-visual img {
+        min-height: 300px;
+      }
+
+      .grid-4,
+      .stack-grid,
+      .timeline,
+      .flow {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .step:not(:last-child)::after { display: none; }
+      .phone-shot { display: none; }
+    }
+
+    @media (max-width: 760px) {
+      body { overflow: hidden; }
+      .slide {
+        padding: 36px 66px 36px 24px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+
+      .content {
+        align-content: start;
+        padding-bottom: 96px;
+      }
+
+      .slide-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 18px;
+      }
+
+      h1 { font-size: 38px; }
+      h2 { font-size: 31px; }
+      h3 { font-size: 18px; }
+      .lead { font-size: 16px; }
+      .quote { font-size: 22px; }
+
+      .grid-2,
+      .grid-3,
+      .grid-4,
+      .stack-grid,
+      .timeline,
+      .flow,
+      .lessons {
+        grid-template-columns: 1fr;
+      }
+
+      .tile,
+      .metric,
+      .timeline-item,
+      .lesson,
+      .stack-item,
+      .step {
+        min-height: auto;
+        padding: 14px;
+      }
+
+      .pager {
+        right: 10px;
+      }
+
+      .pager button {
+        grid-template-columns: 22px;
+        width: 36px;
+      }
+
+      .pager span { display: none; }
+      .nav-arrows { right: 10px; }
+      .slide::after { display: none; }
+    }
+
+    @media (max-height: 760px) and (min-width: 761px) {
+      .slide {
+        padding-top: 30px;
+        padding-bottom: 30px;
+      }
+
+      .slide-header { margin-bottom: 16px; }
+      h1 { font-size: 52px; }
+      h2 { font-size: 36px; }
+      .lead { font-size: 17px; line-height: 1.58; }
+      .content { gap: 18px; }
+      .tile { min-height: 112px; padding: 16px; }
+      .metric { min-height: 110px; padding: 15px; }
+      .metric strong { font-size: 34px; }
+      .timeline-item { min-height: 152px; padding: 14px; }
+      .lesson { min-height: 142px; padding: 15px; }
+      .stack-item { min-height: 126px; padding: 15px; }
+      .hero-visual,
+      .hero-visual img { min-height: 380px; }
+      .quote { font-size: 27px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck" aria-label="保险合规 RAG 项目过程复盘幻灯片">
+    <div class="counter" aria-live="polite">01 / 10</div>
+    <div class="slides" id="slides">
+      <section class="slide dark" data-index="01" data-title="封面">
+        <header class="slide-header">
+          <div class="kicker"><span class="mark"></span>保险合规 RAG 项目复盘</div>
+          <div class="stamp">本地 HTML 演示版</div>
+        </header>
+        <div class="content split">
+          <div>
+            <h1>把监管处罚案例库，做成可验证的合规检索引擎</h1>
+            <p class="lead" style="margin-top: 24px;">面向保险营销话术审查，系统将 500 条金选处罚案例、300 条训练查询、27 类风险字典和近万份原文处罚文书组织成可检索、可评测、可解释的流程。</p>
+            <div class="tag-row">
+              <span class="tag">v46 稳定方案</span>
+              <span class="tag blue">FastAPI 本地闭环</span>
+              <span class="tag amber">多路召回与重排</span>
+              <span class="tag rose">严格数据边界</span>
+            </div>
+          </div>
+          <div class="hero-visual">
+            <img src="./insurance-rag-home-fixed.png" alt="保险合规智能检索项目首页截图">
+            <div class="caption">当前项目已经具备演示工作台、评测指标、数据资产、技术路线和版本演进记录。</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-index="02" data-title="目标">
+        <header class="slide-header">
+          <div class="kicker"><span class="mark blue"></span>项目定位</div>
+          <div class="stamp">不是普通问答，是监督检索与合规归因</div>
+        </header>
+        <div class="content">
+          <h2>核心任务：从营销话术里识别风险，再找出最相似的处罚案例</h2>
+          <div class="flow" aria-label="项目主流程">
+            <div class="step">
+              <span class="num">1</span>
+              <h3>输入待审查材料</h3>
+              <p class="muted">营销话术、培训课件、产品说明会宣传、合同外利益表述等。</p>
+            </div>
+            <div class="step">
+              <span class="num">2</span>
+              <h3>识别风险类型</h3>
+              <p class="muted">承诺收益、销售误导、合同外利益、信息披露不足等风险归一。</p>
+            </div>
+            <div class="step">
+              <span class="num">3</span>
+              <h3>召回处罚案例</h3>
+              <p class="muted">从 500 条金选案例和原文证据中召回 Top50/Top100 候选。</p>
+            </div>
+            <div class="step">
+              <span class="num">4</span>
+              <h3>重排与解释</h3>
+              <p class="muted">结合风险、事实、指纹、近邻、案例画像生成 TopK case_id。</p>
+            </div>
+            <div class="step">
+              <span class="num">5</span>
+              <h3>输出提交与建议</h3>
+              <p class="muted">生成风险类型、相似理由、整改建议和 retrieval_submission.jsonl。</p>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="tile">
+              <h3>比赛交付目标</h3>
+              <p class="muted">提升案例检索命中率、排序质量和风险识别效果。</p>
+            </div>
+            <div class="tile">
+              <h3>工程展示目标</h3>
+              <p class="muted">形成可导入、可审查、可看证据、可生成提交文件的工作台。</p>
+            </div>
+            <div class="tile">
+              <h3>核心原则</h3>
+              <p class="muted">先服务指标，再服务展示；先守住评测纪律，再谈模型复杂度。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-index="03" data-title="数据">
+        <header class="slide-header">
+          <div class="kicker"><span class="mark amber"></span>数据资产与评测口径</div>
+          <div class="stamp">数据边界决定指标可信度</div>
+        </header>
+        <div class="content data-band">
+          <div>
+            <h2>项目的关键资产不是单个向量库，而是一套可追溯的数据闭环</h2>
+            <p class="lead" style="margin-top: 18px;">结构化案例经常被压缩，真正影响召回的处罚事实大量藏在 raw_text 原文中。后续优化围绕“案例摘要 + 原文证据 + 训练 query + 风险字典”展开。</p>
+            <ul class="data-list" style="margin-top: 22px;">
+              <li><strong>500</strong><span>金选处罚案例，最终检索目标是 case_id。</span></li>
+              <li><strong>300</strong><span>训练查询，有 query、风险类型和相关案例，可训练和评估。</span></li>
+              <li><strong>200</strong><span>测试问题输入，用于最终生成提交文件。</span></li>
+              <li><strong>27</strong><span>风险类型字典，用于风险归一、query expansion 和输出约束。</span></li>
+              <li><strong>9999</strong><span>raw_text 原始处罚文书，补足结构化字段截断问题。</span></li>
+            </ul>
+          </div>
+          <div class="grid-2">
+            <div class="metric">
+              <strong>train180</strong>
+              <span>允许用于监督、近邻、风险先验和案例画像。</span>
+            </div>
+            <div class="metric blue">
+              <strong>valid120</strong>
+              <span>只做验证，不进入训练、先验、近邻或画像构建。</span>
+            </div>
+            <div class="metric amber">
+              <strong>sealed</strong>
+              <span>冻结版本后仅看聚合指标，不看逐题错例。</span>
+            </div>
+            <div class="metric rose">
+              <strong>TopK</strong>
+              <span>同时关注 Recall@5、Recall@10、MRR、NDCG 和 Joint。</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-index="04" data-title="架构">
+        <header class="slide-header">
+          <div class="kicker"><span class="mark"></span>系统架构</div>
+          <div class="stamp">轻量闭环优先，开源增强可插拔</div>
+        </header>
+        <div class="content">
+          <h2>当前采用“两层架构”：本地可控链路负责指标，开源项目负责增强和展示扩展</h2>
+          <div class="stack-grid">
+            <div class="stack-item">
+              <h3>后端服务</h3>
+              <p class="muted">Python、FastAPI、Uvicorn、Pydantic，提供导入、审查、评测和提交生成 API。</p>
+            </div>
+            <div class="stack-item">
+              <h3>本地检索</h3>
+              <p class="muted">SQLite FTS、字符 ngram TF-IDF、BM25、scikit-learn、混合召回和规则特征。</p>
+            </div>
+            <div class="stack-item">
+              <h3>语义增强</h3>
+              <p class="muted">远端 BGE-M3 embedding、query expansion、fact_profile、fact_unit 和深候选重排。</p>
+            </div>
+            <div class="stack-item">
+              <h3>开源栈</h3>
+              <p class="muted">RAGFlow、Dify、KAG/OpenSPG、Microsoft GraphRAG 源码已在 vendor 中，作为替换和增强方向。</p>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="tile">
+              <h3>RAGFlow 式能力</h3>
+              <p class="muted">处罚决定书导入、语义切片、全文检索、证据片段返回。</p>
+            </div>
+            <div class="tile">
+              <h3>KAG/GraphRAG 式能力</h3>
+              <p class="muted">案例、风险标签、机构、法规依据和关联案例形成关系增强。</p>
+            </div>
+            <div class="tile">
+              <h3>Dify 式能力</h3>
+              <p class="muted">把风险识别、案例召回、证据引用、审查建议编排成可调用工作流。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-index="05" data-title="工作台">
+        <header class="slide-header">
+          <div class="kicker"><span class="mark rose"></span>当前产品形态</div>
+          <div class="stamp">本地 fallback 已跑通完整闭环</div>
+        </header>
+        <div class="content split wide-right">
+          <div>
+            <h2>不是只有算法脚本，也有可以演示和验证的工作台</h2>
+            <p class="lead" style="margin-top: 18px;">本地模式在无 Docker 或未配置完整模型服务时仍可运行，能导入数据、随机填入审查样例、展示风险等级、相似案例、原文证据和指标。</p>
+            <div class="grid-2" style="margin-top: 22px;">
+              <div class="metric">
+                <strong>120</strong>
+                <span>内置模拟处罚案例，覆盖多类营销合规场景。</span>
+              </div>
+              <div class="metric blue">
+                <strong>92</strong>
+                <span>待审查样例材料，包含风险样本和低匹配样本。</span>
+              </div>
+              <div class="metric amber">
+                <strong>API</strong>
+                <span>/api/audit、/api/import、/api/competition/* 支持自动化。</span>
+              </div>
+              <div class="metric rose">
+                <strong>JSONL</strong>
+                <span>可生成赛题要求的 retrieval_submission.jsonl。</span>
+              </div>
+            </div>
+          </div>
+          <div class="screenshot-row">
+            <div class="shot">
+              <img src="./insurance-rag-home-fixed.png" alt="桌面端项目首页截图">
+            </div>
+            <div class="phone-shot">
+              <img src="./insurance-rag-mobile.png" alt="移动端项目首页截图">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-index="06" data-title="演进">
+        <header class="slide-header">
+          <div class="kicker"><span class="mark blue"></span>演进过程</div>
+          <div class="stamp">v0 到 v46 的路线</div>
+        </header>
+        <div class="content">
+          <h2>真正的进展来自“评测纪律 + 数据增强 + 重排策略”的组合</h2>
+          <div class="timeline">
+            <div class="timeline-item">
+              <small>v0</small>
+              <b>本地基线</b>
+              <p>字符 ngram TF-IDF + 风险标签增强，Recall@5 为 15.67%，跑通导入和评测。</p>
+            </div>
+            <div class="timeline-item">
+              <small>v4</small>
+              <b>隐藏集安全纠偏</b>
+              <p>明确公开答案上限和泛化模式分离，开始防止答案记忆。</p>
+            </div>
+            <div class="timeline-item">
+              <small>v13</small>
+              <b>画像缓存</b>
+              <p>raw_text、fact_profile、多证据重排推动 Recall@5 到 33.33%。</p>
+            </div>
+            <div class="timeline-item">
+              <small>v24</small>
+              <b>结构化 Reranker</b>
+              <p>同义风险、关键词、稳定分折和 Top100 候选，OOF Recall@5 到 45.33%。</p>
+            </div>
+            <div class="timeline-item">
+              <small>v40</small>
+              <b>train180/valid120</b>
+              <p>固定监督边界后，近邻增强让 valid120 Recall@5 到 80.00%。</p>
+            </div>
+            <div class="timeline-item">
+              <small>v46</small>
+              <b>稳定默认</b>
+              <p>近邻上限微调到 3.8，valid120 Recall@5 为 84.17%，MRR 为 0.6743。</p>
+            </div>
+          </div>
+          <div class="chart" aria-label="关键版本 Recall@5 变化">
+            <div class="bar-row"><span>v0</span><div class="bar-track"><div class="bar" style="width: 15.67%;"></div></div><span>15.67%</span></div>
+            <div class="bar-row"><span>v13</span><div class="bar-track"><div class="bar blue" style="width: 33.33%;"></div></div><span>33.33%</span></div>
+            <div class="bar-row"><span>v24</span><div class="bar-track"><div class="bar amber" style="width: 45.33%;"></div></div><span>45.33%</span></div>
+            <div class="bar-row"><span>v40</span><div class="bar-track"><div class="bar rose" style="width: 80%;"></div></div><span>80.00%</span></div>
+            <div class="bar-row"><span>v46</span><div class="bar-track"><div class="bar" style="width: 84.17%;"></div></div><span>84.17%</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-index="07" data-title="有效策略">
+        <header class="slide-header">
+          <div class="kicker"><span class="mark amber"></span>有效技术策略</div>
+          <div class="stamp">从“文本相似”推进到“事实相似”</div>
+        </header>
+        <div class="content">
+          <h2>有效方案不是堆一个大模型，而是让不同证据通道各司其职</h2>
+          <div class="grid-3">
+            <div class="tile">
+              <h3>多路召回</h3>
+              <p class="muted">BM25/FTS 管精确词，TF-IDF 管中文短语，embedding 管语义近似，raw_text 补处罚事实。</p>
+            </div>
+            <div class="tile">
+              <h3>Query Expansion</h3>
+              <p class="muted">把营销话术改写成监管语言，弥合“销售表达”和“处罚文书”的表达鸿沟。</p>
+            </div>
+            <div class="tile">
+              <h3>事实级画像</h3>
+              <p class="muted">抽取产品、渠道、违法动作、利益诱导、证据句和处罚依据，减少只按风险标签排序。</p>
+            </div>
+            <div class="tile">
+              <h3>深候选重排</h3>
+              <p class="muted">Top100 候选让正确案例先进入池子，再用结构化特征和 reranker 做头部排序。</p>
+            </div>
+            <div class="tile">
+              <h3>训练近邻</h3>
+              <p class="muted">在 train180/valid120 同分布口径下，query 到 query 再到 case 的软监督非常强。</p>
+            </div>
+            <div class="tile">
+              <h3>输出校准</h3>
+              <p class="muted">内部风险集合可以宽，最终输出 Top3 更克制，Risk F1 明显更稳。</p>
+            </div>
+          </div>
+          <p class="quote">一句话：风险标签负责进门，事实画像负责分辨，近邻和重排负责把正确案例推到前排。</p>
+        </div>
+      </section>
+
+      <section class="slide" data-index="08" data-title="试错">
+        <header class="slide-header">
+          <div class="kicker"><span class="mark rose"></span>试错与踩坑</div>
+          <div class="stamp">漂亮分数不一定能迁移</div>
+        </header>
+        <div class="content">
+          <h2>这个项目最大的试错价值，是把“有效”和“看起来有效”分清楚</h2>
+          <div class="lessons">
+            <div class="lesson">
+              <h3>答案记忆的诱惑</h3>
+              <p class="muted">v1-v3 可以把公开数据打到 100%，但本质是用了答案监督，不能代表隐藏集泛化。</p>
+            </div>
+            <div class="lesson">
+              <h3>非线性模型过拟合</h3>
+              <p class="muted">v31 ExtraTrees 的 OOF 很漂亮，MRR 到 0.3326，但封存测试聚合不迁移，最终不采用。</p>
+            </div>
+            <div class="lesson">
+              <h3>风险先验要克制</h3>
+              <p class="muted">v33 风险代表案例先验训练收益巨大，但可能学习官方标注偏好，默认策略保守使用。</p>
+            </div>
+            <div class="lesson">
+              <h3>风险词包不能太宽</h3>
+              <p class="muted">“收益、银行、储蓄”等通用词容易把大量同风险案例拉得过像，需要标签均衡和泛案例惩罚。</p>
+            </div>
+            <div class="lesson">
+              <h3>事实单元不能切太碎</h3>
+              <p class="muted">每案 6 条事实单元曾提升 Top1，但伤 Top5、MRR、NDCG，最终保留每案 3 条轻加权。</p>
+            </div>
+            <div class="lesson">
+              <h3>评测脚本也会出坑</h3>
+              <p class="muted">Python 内置 hash 分折不稳定会导致 OOF 抖动，后续改成 SHA256 稳定分折。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-index="09" data-title="效果">
+        <header class="slide-header">
+          <div class="kicker"><span class="mark"></span>当前效果</div>
+          <div class="stamp">两个口径必须分开看</div>
+        </header>
+        <div class="content">
+          <h2>v46 在 valid120 上很强，但封存测试暴露了分布迁移压力</h2>
+          <div class="compare">
+            <div class="panel">
+              <h3>train180 / valid120 口径</h3>
+              <span class="big-number">84.17%</span>
+              <p class="muted">Recall@5，说明正确案例大多能进入前 5；Recall@10 为 90.83%，MRR 为 0.6743。</p>
+              <table class="mini-table" aria-label="valid120 指标">
+                <tr><th>指标</th><th>结果</th></tr>
+                <tr><td>Recall@1</td><td>55.83%</td></tr>
+                <tr><td>Recall@3</td><td>75.00%</td></tr>
+                <tr><td>NDCG@5</td><td>0.6927</td></tr>
+                <tr><td>Joint@10</td><td>84.17%</td></tr>
+              </table>
+            </div>
+            <div class="panel dark-panel">
+              <h3>sealed test 聚合口径</h3>
+              <span class="big-number">58.48%</span>
+              <p class="muted">Risk F1 相对稳定，但 case Recall@5/10 只有 1.00%，说明案例标注分布迁移仍是主要风险。</p>
+              <table class="mini-table" aria-label="sealed test 指标">
+                <tr><th>指标</th><th>结果</th></tr>
+                <tr><td>Risk Accuracy</td><td>92.50%</td></tr>
+                <tr><td>Risk Recall</td><td>82.10%</td></tr>
+                <tr><td>Case Recall@5</td><td>1.00%</td></tr>
+                <tr><td>MRR</td><td>0.0075</td></tr>
+              </table>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="tile">
+              <h3>已验证的强项</h3>
+              <p class="muted">同分布验证、风险识别、训练近邻、案例查询画像和前排排序优化。</p>
+            </div>
+            <div class="tile">
+              <h3>仍需攻克的问题</h3>
+              <p class="muted">未知隐藏集下的 case_id 泛化召回，以及训练分布偏好的可迁移性。</p>
+            </div>
+            <div class="tile">
+              <h3>工程价值</h3>
+              <p class="muted">可快速复现实验、查看指标、生成提交、沉淀过程文档和版本 JSON。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-index="10" data-title="总结">
+        <header class="slide-header">
+          <div class="kicker"><span class="mark blue"></span>当前结论与下一步</div>
+          <div class="stamp">从参赛方案沉淀为合规检索资产</div>
+        </header>
+        <div class="content">
+          <h2>项目已经形成了“可运行、可评测、可复盘、可继续迭代”的完整资产</h2>
+          <div class="grid-4">
+            <div class="metric">
+              <strong>46</strong>
+              <span>主要版本演进和 baseline 记录，覆盖采用与未采用实验。</span>
+            </div>
+            <div class="metric blue">
+              <strong>500</strong>
+              <span>金选处罚案例可导出为一案一文档，用于 RAGFlow 或 GraphRAG。</span>
+            </div>
+            <div class="metric amber">
+              <strong>Top100</strong>
+              <span>深候选诊断证明排序是关键瓶颈之一。</span>
+            </div>
+            <div class="metric rose">
+              <strong>v46</strong>
+              <span>当前默认稳定版本，适合继续做 targeted 优化。</span>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="tile">
+              <h3>短期优化</h3>
+              <p class="muted">处理 valid120 中 Top6-10 和唯一 Top100 未召回样本，补充事实画像和动态排序。</p>
+            </div>
+            <div class="tile">
+              <h3>泛化增强</h3>
+              <p class="muted">降低对 train180 近邻依赖，强化 raw_text、fact_unit、case_profile 和无监督召回链路。</p>
+            </div>
+            <div class="tile">
+              <h3>工程延展</h3>
+              <p class="muted">逐步把 RAGFlow 接入原文检索，把 KAG/GraphRAG 接入关系解释，把 Dify 接入审查工作流。</p>
+            </div>
+          </div>
+          <p class="quote">最终经验：保险合规检索不能只把文本丢进向量库。它需要清晰的数据边界、事实级画像、可解释重排和持续可复现的评测纪律。</p>
+        </div>
+      </section>
+    </div>
+
+    <nav class="pager" id="pager" aria-label="幻灯片分页"></nav>
+    <div class="nav-arrows" aria-label="翻页控制">
+      <button type="button" id="prevBtn" title="上一页" aria-label="上一页">↑</button>
+      <button type="button" id="nextBtn" title="下一页" aria-label="下一页">↓</button>
+    </div>
+    <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+  </main>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const track = document.getElementById("slides");
+    const pager = document.getElementById("pager");
+    const counter = document.querySelector(".counter");
+    const progressBar = document.getElementById("progressBar");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    let current = 0;
+    let wheelLock = false;
+    let touchStartY = 0;
+
+    slides.forEach((slide, index) => {
+      const button = document.createElement("button");
+      const number = String(index + 1).padStart(2, "0");
+      button.type = "button";
+      button.innerHTML = `<b>${number}</b><span>${slide.dataset.title}</span>`;
+      button.setAttribute("aria-label", `跳转到第 ${index + 1} 页：${slide.dataset.title}`);
+      button.addEventListener("click", () => goTo(index));
+      pager.appendChild(button);
+    });
+
+    const pagerButtons = Array.from(pager.querySelectorAll("button"));
+
+    function goTo(index) {
+      current = Math.max(0, Math.min(slides.length - 1, index));
+      track.style.transform = `translateY(-${current * 100}vh)`;
+      slides[current].scrollTop = 0;
+      counter.textContent = `${String(current + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
+      progressBar.style.width = `${((current + 1) / slides.length) * 100}%`;
+      pagerButtons.forEach((button, buttonIndex) => {
+        const isActive = buttonIndex === current;
+        button.classList.toggle("active", isActive);
+        button.setAttribute("aria-current", isActive ? "page" : "false");
+      });
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === slides.length - 1;
+    }
+
+    function next() { goTo(current + 1); }
+    function prev() { goTo(current - 1); }
+
+    prevBtn.addEventListener("click", prev);
+    nextBtn.addEventListener("click", next);
+
+    window.addEventListener("keydown", (event) => {
+      const keysNext = ["ArrowDown", "PageDown", " ", "Enter"];
+      const keysPrev = ["ArrowUp", "PageUp", "Backspace"];
+      if (keysNext.includes(event.key)) {
+        event.preventDefault();
+        next();
+      }
+      if (keysPrev.includes(event.key)) {
+        event.preventDefault();
+        prev();
+      }
+      if (event.key === "Home") {
+        event.preventDefault();
+        goTo(0);
+      }
+      if (event.key === "End") {
+        event.preventDefault();
+        goTo(slides.length - 1);
+      }
+    });
+
+    window.addEventListener("wheel", (event) => {
+      if (wheelLock || Math.abs(event.deltaY) < 28) return;
+      wheelLock = true;
+      event.deltaY > 0 ? next() : prev();
+      window.setTimeout(() => { wheelLock = false; }, 640);
+    }, { passive: true });
+
+    window.addEventListener("touchstart", (event) => {
+      touchStartY = event.touches[0].clientY;
+    }, { passive: true });
+
+    window.addEventListener("touchend", (event) => {
+      const delta = touchStartY - event.changedTouches[0].clientY;
+      if (Math.abs(delta) > 42) {
+        delta > 0 ? next() : prev();
+      }
+    }, { passive: true });
+
+    goTo(0);
+  </script>
+</body>
+</html>

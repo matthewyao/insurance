@@ -221,9 +221,20 @@ def stats() -> dict:
             LIMIT 20
             """
         ).fetchall()
+        regulators = conn.execute(
+            """
+            SELECT TRIM(regulator) AS target_id, COUNT(*) AS n
+            FROM cases
+            WHERE regulator IS NOT NULL AND TRIM(regulator) != ''
+            GROUP BY TRIM(regulator)
+            ORDER BY n DESC
+            LIMIT 20
+            """
+        ).fetchall()
     return {
         "cases": case_count,
         "chunks": chunk_count,
         "graph_edges": edge_count,
         "top_risk_tags": [dict(row) for row in tags],
+        "top_regulators": [dict(row) for row in regulators],
     }
