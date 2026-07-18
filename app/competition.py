@@ -40,7 +40,7 @@ ENABLE_FACT_UNIT_INDEX = os.getenv("COMPETITION_FACT_UNIT_INDEX", "1") != "0"
 ENABLE_CASE_QUERY_BRIDGE = os.getenv("COMPETITION_CASE_QUERY_BRIDGE", "0") == "1"
 FACT_UNIT_MAX_PER_CASE = int(os.getenv("COMPETITION_FACT_UNIT_MAX_PER_CASE", "3"))
 EMBEDDING_MODEL_NAME = os.getenv("COMPETITION_EMBEDDING_MODEL", "paraphrase-multilingual-MiniLM-L12-v2")
-REMOTE_EMBEDDING_URL = os.getenv("COMPETITION_REMOTE_EMBEDDING_URL", "http://221.226.39.110:11434/api/embeddings")
+REMOTE_EMBEDDING_URL = os.getenv("COMPETITION_REMOTE_EMBEDDING_URL", "http://127.0.0.1:11434/api/embed")
 REMOTE_EMBEDDING_MODEL = os.getenv("COMPETITION_REMOTE_EMBEDDING_MODEL", "bge-m3:latest")
 ENABLE_REMOTE_EMBEDDING = os.getenv("COMPETITION_REMOTE_EMBEDDING", "1") != "0" and bool(REMOTE_EMBEDDING_URL)
 REMOTE_EMBEDDING_BATCH_SIZE = int(os.getenv("COMPETITION_REMOTE_EMBEDDING_BATCH_SIZE", "8"))
@@ -1680,7 +1680,10 @@ def embedding_cache_path() -> Path:
 
 
 def embedding_cache_key(text: str) -> str:
-    payload = f"{REMOTE_EMBEDDING_MODEL}\n{normalize_space(text)[:REMOTE_EMBEDDING_MAX_CHARS]}"
+    # 截断点可能刚好落在空格上；再次去除首尾空格，确保原始文本和
+    # 已规范化/截断文本得到同一个缓存 key。
+    normalized = normalize_space(text)[:REMOTE_EMBEDDING_MAX_CHARS].strip()
+    payload = f"{REMOTE_EMBEDDING_MODEL}\n{normalized}"
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
