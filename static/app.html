@@ -126,12 +126,13 @@
     .ico.b-amber{background:rgba(245,158,11,.16);color:#fcd34d}
     .ico.b-red{background:rgba(239,68,68,.16);color:#fca5a5}
     .ico.b-green{background:rgba(16,185,129,.16);color:#6ee7b7}
-    /* 折线趋势图 */
+    /* 月度堆叠柱状趋势图 */
     .chart-wrap{position:relative}
     .chart-svg{width:100%;height:230px;display:block}
     .legend{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:12px}
     .legend .it{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
     .legend .dot2{width:14px;height:3px;border-radius:3px}
+    .legend .dot2.bar-dot{width:10px;height:10px;border-radius:2px}
     /* 环形图 */
     .donut-box{display:flex;align-items:center;gap:22px}
     .donut{flex:0 0 168px}
@@ -139,19 +140,6 @@
     .donut-legend .dl{display:flex;align-items:center;gap:9px;font-size:13px}
     .donut-legend .sw{width:10px;height:10px;border-radius:3px;flex:0 0 10px}
     .donut-legend .nm{color:var(--muted)} .donut-legend .vv{margin-left:auto;font-weight:800}
-    /* 各省条形（原型横条） */
-    .hbar{display:flex;align-items:center;gap:12px;margin:9px 0}
-    .hbar .nm{width:44px;flex:0 0 44px;font-size:12.5px;color:var(--muted);text-align:right}
-    .hbar .tk{flex:1;height:16px;border-radius:5px;background:rgba(148,163,184,.08);overflow:hidden}
-    .hbar .fl{height:100%;border-radius:5px;background:linear-gradient(90deg,#0284c7,#38bdf8)}
-    .hbar .vv{width:40px;flex:0 0 40px;font-size:12.5px;font-weight:700;text-align:right;color:var(--ink)}
-    /* 最近检测列表项 */
-    .rec-item{display:flex;align-items:center;gap:13px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:rgba(2,8,20,.35)}
-    .rec-item .rdot{width:8px;height:8px;border-radius:50%;flex:0 0 8px}
-    .rec-item .rmain{flex:1;min-width:0}
-    .rec-item .rid{font-weight:800;color:var(--sky2);font-size:13px}
-    .rec-item .rsub{font-size:12px;color:var(--faint);margin-top:2px}
-    .rec-item .rmeta{text-align:right;font-size:11.5px;color:var(--faint);white-space:nowrap}
     /* 省份地图色块 */
     .map-card{display:flex;flex-direction:column}
     .cn-map-wrap{flex:1;display:flex;align-items:flex-start;justify-content:center;margin-top:10px}
@@ -279,7 +267,9 @@
     table.audit-table td{vertical-align:top}
     table.audit-table .ic-in{display:inline-flex;align-items:center;gap:6px}
     .rel-links a,.sugg-link{color:var(--sky);cursor:pointer;text-decoration:none;font-size:12.5px}
+    button.sugg-link{appearance:none;background:none;border:0;padding:0;font:inherit;color:var(--sky);cursor:pointer}
     .rel-links a:hover,.sugg-link:hover{text-decoration:underline}
+    .sugg-link:focus-visible{outline:2px solid var(--sky);outline-offset:3px;border-radius:3px}
     .rel-links .rc{display:block;color:var(--muted);font-size:12.5px;margin-bottom:3px}
     .af-pager{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 4px 2px;flex-wrap:wrap}
     .pg-btns{display:flex;align-items:center;gap:6px}
@@ -295,13 +285,26 @@
     .modal-body{padding:18px 20px}
     .modal-body textarea{width:100%;background:rgba(2,8,20,.5);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:11px 12px;font-size:13.5px;resize:vertical;font-family:inherit}
     .modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid var(--line)}
+    .modal-box.audit-detail{width:720px;max-height:min(82vh,760px);display:flex;flex-direction:column}
+    .audit-detail .modal-body{overflow:auto}
+    .detail-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+    .detail-meta .dm{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:rgba(2,8,20,.35)}
+    .detail-meta .dk{font-size:11.5px;color:var(--faint);margin-bottom:4px}.detail-meta .dv{font-size:13px;font-weight:700;color:var(--ink)}
+    .detail-block{margin-top:14px}.detail-block:first-child{margin-top:0}
+    .detail-block .db-title{font-size:12px;color:var(--faint);font-weight:700;margin-bottom:7px}
+    .detail-copy{border:1px solid var(--line);border-radius:10px;background:rgba(2,8,20,.35);padding:11px 13px;color:var(--muted);font-size:13px;line-height:1.75;white-space:pre-wrap}
+    .detail-case{border:1px solid var(--line);border-radius:12px;background:rgba(2,8,20,.36);padding:13px 14px;margin-top:10px}
+    .detail-case:first-child{margin-top:0}.detail-case-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+    .detail-case-head b{color:var(--sky2)}.detail-score{margin-left:auto;color:#6ee7b7;font-size:12px;font-weight:700}
+    .detail-case-org{font-size:12.5px;color:var(--muted)}.detail-reason{font-size:12.5px;color:var(--muted);line-height:1.65;margin-top:8px}
+    .detail-evidence{margin-top:8px;border-left:2px solid rgba(56,189,248,.45);padding-left:10px;color:var(--faint);font-size:12px;line-height:1.6}
     .upload-zone{border:1.5px dashed var(--line);border-radius:12px;padding:26px;text-align:center;cursor:pointer;transition:.2s;background:rgba(2,8,20,.3)}
     .upload-zone:hover,.upload-zone.drag{border-color:var(--sky);background:rgba(14,165,233,.06)}
     .uz-ico{font-size:30px;margin-bottom:8px}
     .uz-txt{font-size:13.5px;color:var(--ink);font-weight:600}
     .uz-sub{font-size:12px;color:var(--faint);margin-top:5px}
     .uz-file{color:var(--sky);font-weight:700}
-    @media(max-width:1100px){.kpi{grid-template-columns:repeat(2,1fr)}.row2,.row3{grid-template-columns:1fr}.form-row{grid-template-columns:1fr}.donut-box{flex-direction:column}.cn-map{max-width:none}.alert-main{grid-template-columns:1fr}.map-panel,.news-panel{min-height:auto}}
+    @media(max-width:1100px){.kpi{grid-template-columns:repeat(2,1fr)}.row2,.row3{grid-template-columns:1fr}.form-row{grid-template-columns:1fr}.donut-box{flex-direction:column}.cn-map{max-width:none}.alert-main{grid-template-columns:1fr}.map-panel,.news-panel{min-height:auto}.detail-meta{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
@@ -317,7 +320,6 @@
       <button data-page="audit"><span class="ico">🛡️</span>营销案例检查<span class="tag">核心</span></button>
       <button data-page="cases"><span class="ico">📁</span>案例库</button>
       <button data-page="tags"><span class="ico">🏷️</span>风险标签管理</button>
-      <button data-page="overview"><span class="ico">📊</span>数据总览</button>
     </nav>
     <div class="me">
       <div class="avatar">合</div>
@@ -339,32 +341,6 @@
       <div class="status"><i class="dot"></i> 系统运行正常</div>
     </div>
     <div class="content">
-
-      <!-- 数据总览 -->
-      <section class="page" id="page-overview">
-        <div class="phead"><h2>数据总览</h2><p>截至 2025年12月31日 · 数据每日更新</p></div>
-        <div class="grid kpi" id="kpi"></div>
-        <div class="grid row2" style="margin-top:16px">
-          <div class="card">
-<div class="ctitle"><b>月度违规处罚趋势</b><span>示意数据（案例缺处罚日期）</span></div>
-<div class="chart-wrap" id="trendChart"><div class="loading">加载中…</div></div>
-          </div>
-          <div class="card">
-            <div class="ctitle"><b>风险类型分布</b><span>全库累计</span></div>
-            <div id="riskDonut"><div class="loading">加载中…</div></div>
-          </div>
-        </div>
-        <div class="grid row2" style="margin-top:16px">
-          <div class="card">
-            <div class="ctitle"><b>各省处罚案例数量 TOP 8</b><span>全库累计</span></div>
-            <div id="provTop"><div class="loading">加载中…</div></div>
-          </div>
-          <div class="card">
-            <div class="ctitle"><b>最近违规检测记录</b><span class="linkbtn" onclick="go('audit')">前往检测 →</span></div>
-            <div id="recentDetect"><div class="empty">暂无检测记录，前往「营销违规检查」发起一次检测</div></div>
-          </div>
-        </div>
-      </section>
 
       <!-- 营销案例检查 -->
       <section class="page" id="page-audit">
@@ -447,6 +423,15 @@
         </div>
       </div>
 
+      <!-- 检查记录 / 关联案例详情弹窗 -->
+      <div class="modal-mask" id="auditDetailMask" role="dialog" aria-modal="true" aria-labelledby="auditDetailTitle">
+        <div class="modal-box audit-detail">
+          <div class="modal-head"><b id="auditDetailTitle">检查明细</b><button class="modal-x" id="auditDetailClose" aria-label="关闭">✕</button></div>
+          <div class="modal-body" id="auditDetailBody"></div>
+          <div class="modal-foot"><button class="btn ghost" id="auditDetailDone">关闭</button></div>
+        </div>
+      </div>
+
       <!-- 案例库 -->
       <section class="page" id="page-cases">
         <div class="phead"><h2>案例库</h2><p id="casesSub">监管处罚案例数据库</p></div>
@@ -514,7 +499,7 @@
         <!-- 底部：处罚趋势 + 处罚类型占比 -->
         <div class="grid row2" style="margin-top:16px">
           <div class="card">
-<div class="ctitle"><b>📈 处罚趋势</b><span>示意数据（案例缺处罚日期）</span></div>
+<div class="ctitle"><b>📊 处罚趋势</b><span>2025 年度 · 类型堆叠 · 示意数据</span></div>
 <div class="chart-wrap" id="alertTrend"><div class="loading">加载中…</div></div>
           </div>
           <div class="card">
@@ -531,8 +516,6 @@
   <script>
     const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
     const RISK_LEVEL = {0:'lo',1:'mid',2:'hi'};
-    let records = [];
-    let recCounter = 0;
     let auditLoaded = false;
 
     async function api(url, opts){
@@ -561,8 +544,6 @@
     function fmtWan(w){ w=Number(w)||0; return w>=10000 ? (w/10000).toFixed(2)+' 亿元' : (Math.round(w*10)/10)+' 万元'; }
 
     // ============ Mock 数据（部分板块无对应真实源，保留为示意）============
-    // 风险类型配色
-    const RISK_COLORS = {'销售误导':'#ef4444','营销违规':'#f59e0b','电销违规':'#8b5cf6','虚假宣传':'#0ea5e9','承诺收益':'#f97316','合同外利益':'#10b981','其他':'#64748b'};
     // 月度趋势（4 类型，12 月）
     const MOCK_TREND = {
       months:['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'],
@@ -573,17 +554,6 @@
         {name:'虚假宣传', color:'#0ea5e9', data:[10,12,11,13,14,16,15,18,17,19,20,22]},
       ]
     };
-    // 各省案例数（含区域映射，用于地图与 TOP 排行）
-    const MOCK_PROV = [
-      {k:'京',name:'北京',v:67},{k:'沪',name:'上海',v:55},{k:'浙',name:'浙江',v:52},{k:'苏',name:'江苏',v:48},
-      {k:'鲁',name:'山东',v:42},{k:'粤',name:'广东',v:82},{k:'豫',name:'河南',v:38},{k:'闽',name:'福建',v:35},
-      {k:'冀',name:'河北',v:34},{k:'川',name:'四川',v:33},{k:'鄂',name:'湖北',v:31},{k:'辽',name:'辽宁',v:29},
-      {k:'湘',name:'湖南',v:29},{k:'陕',name:'陕西',v:27},{k:'皖',name:'安徽',v:26},{k:'黑',name:'黑龙江',v:24},
-      {k:'渝',name:'重庆',v:22},{k:'晋',name:'山西',v:21},{k:'赣',name:'江西',v:20},{k:'津',name:'天津',v:19},
-      {k:'蒙',name:'内蒙古',v:18},{k:'桂',name:'广西',v:16},{k:'吉',name:'吉林',v:15},{k:'滇',name:'云南',v:14},
-      {k:'甘',name:'甘肃',v:13},{k:'黔',name:'贵州',v:11},{k:'宁',name:'宁夏',v:8},{k:'琼',name:'海南',v:9},
-      {k:'青',name:'青海',v:7},{k:'藏',name:'西藏',v:5},{k:'新',name:'新疆',v:11}
-    ];
     // 类周期表布局（行列坐标，贴近原型的中国轮廓）8列
     const MAP_LAYOUT = [
       ['','','','','','','','黑'],
@@ -632,35 +602,43 @@
       {date:'2025-04-09',badge:'',badgeColor:'',title:'分红险宣传承诺保证收益，某寿险公司被责令整改',org:'浙江银保监局',amt:''},
     ];
 
-    // 折线面积图（多序列）
-    function lineChart(el, cfg){
-      const W=760, H=230, padL=36, padR=16, padT=16, padB=28;
+    // 月度多序列堆叠柱状图（与风险预警原型保持一致）
+    function stackedBarChart(el, cfg){
+      const W=760, H=230, padL=42, padR=16, padT=14, padB=30;
       const months=cfg.months, series=cfg.series;
-      const all=series.flatMap(s=>s.data); const maxV=Math.ceil(Math.max(...all)/15)*15||60;
+      const totals=months.map((_,monthIndex)=>series.reduce((sum,item)=>sum+(Number(item.data[monthIndex])||0),0));
+      const rawMax=Math.max(1,...totals);
+      const step=Math.max(10,Math.ceil(rawMax/40)*10);
+      const maxV=step*4;
       const iw=W-padL-padR, ih=H-padT-padB;
-      const xOf=i=>padL + iw*(i/(months.length-1));
-      const yOf=v=>padT + ih*(1 - v/maxV);
-      // 网格 + Y轴刻度
-      let grid=''; const ticks=[0,maxV/4,maxV/2,maxV*3/4,maxV];
-      ticks.forEach(t=>{ const y=yOf(t); grid+=`<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W-padR}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,.1)" stroke-width="1"/>
-        <text x="${padL-8}" y="${(y+4).toFixed(1)}" fill="#64748b" font-size="10" text-anchor="end">${Math.round(t)}</text>`; });
-      let xlab=''; months.forEach((m,i)=>{ xlab+=`<text x="${xOf(i).toFixed(1)}" y="${H-8}" fill="#64748b" font-size="10" text-anchor="middle">${m}</text>`; });
-      // 平滑路径
-      const smooth=data=>{ const pts=data.map((v,i)=>[xOf(i),yOf(v)]);
-        let d=`M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
-        for(let i=0;i<pts.length-1;i++){ const [x0,y0]=pts[i],[x1,y1]=pts[i+1]; const cx=(x0+x1)/2;
-          d+=` C ${cx.toFixed(1)} ${y0.toFixed(1)}, ${cx.toFixed(1)} ${y1.toFixed(1)}, ${x1.toFixed(1)} ${y1.toFixed(1)}`; } return d; };
-      let paths=''; let defs='';
-      series.forEach((s,idx)=>{
-        const dPath=smooth(s.data);
-        if(cfg.area && idx===0){
-          defs+=`<linearGradient id="ag${idx}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.color}" stop-opacity=".28"/><stop offset="1" stop-color="${s.color}" stop-opacity="0"/></linearGradient>`;
-          paths+=`<path d="${dPath} L ${xOf(months.length-1).toFixed(1)} ${yOf(0).toFixed(1)} L ${padL} ${yOf(0).toFixed(1)} Z" fill="url(#ag${idx})"/>`;
-        }
-        paths+=`<path d="${dPath}" fill="none" stroke="${s.color}" stroke-width="2.4" stroke-linecap="round"/>`;
+      const slot=iw/months.length;
+      const barW=Math.min(28,slot*.54);
+      const yOf=value=>padT+ih*(1-value/maxV);
+
+      let grid='';
+      for(let tick=0;tick<=4;tick++){
+        const value=step*tick, y=yOf(value);
+        grid+=`<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W-padR}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,.1)" stroke-width="1"/>
+          <text x="${padL-8}" y="${(y+4).toFixed(1)}" fill="#64748b" font-size="10" text-anchor="end">${value}</text>`;
+      }
+
+      let bars='', xLabels='';
+      months.forEach((month,monthIndex)=>{
+        const x=padL+slot*monthIndex+(slot-barW)/2;
+        let accumulated=0;
+        series.forEach(item=>{
+          const value=Number(item.data[monthIndex])||0;
+          const yTop=yOf(accumulated+value), yBottom=yOf(accumulated);
+          const height=Math.max(0,yBottom-yTop);
+          bars+=`<rect x="${x.toFixed(1)}" y="${yTop.toFixed(1)}" width="${barW.toFixed(1)}" height="${height.toFixed(1)}"
+            fill="${item.color}" opacity=".94"><title>${esc(month)} · ${esc(item.name)}：${value}</title></rect>`;
+          accumulated+=value;
+        });
+        xLabels+=`<text x="${(x+barW/2).toFixed(1)}" y="${H-8}" fill="#64748b" font-size="10" text-anchor="middle">${esc(month)}</text>`;
       });
-      const legend=`<div class="legend">${series.map(s=>`<span class="it"><span class="dot2" style="background:${s.color}"></span>${esc(s.name)}</span>`).join('')}</div>`;
-      el.innerHTML=`<svg class="chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs>${defs}</defs>${grid}${paths}${xlab}</svg>`+legend;
+
+      const legend=`<div class="legend">${series.map(item=>`<span class="it"><span class="dot2 bar-dot" style="background:${item.color}"></span>${esc(item.name)}</span>`).join('')}</div>`;
+      el.innerHTML=`<svg class="chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${grid}${bars}${xLabels}</svg>`+legend;
     }
 
     // 环形图
@@ -684,7 +662,7 @@
     function go(page){
       $$('#nav button').forEach(b=>b.classList.toggle('active', b.dataset.page===page));
       $$('.page').forEach(p=>p.classList.toggle('active', p.id==='page-'+page));
-      const titles={overview:'数据总览',audit:'营销案例检查',cases:'案例库',tags:'风险标签管理',alert:'风险预警大图'};
+      const titles={audit:'营销案例检查',cases:'案例库',tags:'风险标签管理',alert:'风险预警大图'};
       $('#pageTitle').textContent = titles[page] || '';
       if(page==='audit' && !auditLoaded){ auditLoaded=true; buildTagMenu(); renderAudit(); seedAuditReal(); }
       if(page==='cases' && !casesLoaded) loadCases();
@@ -693,113 +671,6 @@
     }
     $('#nav').addEventListener('click', e=>{ const b=e.target.closest('button[data-page]'); if(b) go(b.dataset.page); });
     $('#logout').addEventListener('click', async()=>{ try{ await post('/api/access/logout',{}); }catch(e){} location.href='/'; });
-
-    // ============ 数据总览 ============
-    let overviewData=null, statsData=null;
-    async function loadOverview(){
-      try{
-        const [ov, st, dash] = await Promise.all([
-          api('/api/competition/overview'),
-          api('/api/stats').catch(()=>null),
-          loadDashboard().catch(()=>null)
-        ]);
-        overviewData=ov; statsData=st;
-        const f=ov.files||{};
-        const caseTotal=(dash&&dash.cases)||(st&&st.cases)||f.gold_cases||0;
-        const pen=(dash&&dash.penalty)||{};
-        // KPI（全部来自真实聚合数据）
-        const kpis = dash ? [
-          {lab:'监管处罚案例总量', val:caseTotal.toLocaleString(), delta:`覆盖 ${dash.province_covered||0} 个省份`, up:true, ico:'📄', b:'b-sky'},
-          {lab:'涉及保险机构', val:(dash.organization_covered||0).toLocaleString(), delta:'来自真实处罚案例', up:true, ico:'🏢', b:'b-amber'},
-          {lab:'累计处罚金额', val:fmtWan(pen.total_wan), delta:`${pen.case_count||0} 案可核金额`, up:true, ico:'💰', b:'b-red'},
-          {lab:'风险标签类型', val:(dash.risk_tag_count||0).toLocaleString(), delta:'高频违规标签', up:true, ico:'🏷️', b:'b-green'},
-        ] : [
-          {lab:'处罚案例总量', val:caseTotal.toLocaleString(), delta:'真实数据', up:true, ico:'📄', b:'b-sky'},
-          {lab:'本月新增预警', val:'—', delta:'暂无数据', up:true, ico:'⚠', b:'b-amber'},
-          {lab:'高风险检测数', val:'—', delta:'暂无数据', up:true, ico:'🔍', b:'b-red'},
-          {lab:'合规完成处理率', val:'—', delta:'暂无数据', up:false, ico:'✓', b:'b-green'},
-        ];
-        $('#kpi').innerHTML = kpis.map(k=>`<div class="card"><div class="ico ${k.b}">${k.ico}</div>
-          <div class="lab">${k.lab}</div><div class="val">${k.val}</div>
-          <div class="delta ${k.up?'up':'down'}">${k.delta}</div></div>`).join('');
-
-        // 月度违规处罚趋势（缺处罚日期字段，标注为示意）
-        lineChart($('#trendChart'), {months:MOCK_TREND.months, series:MOCK_TREND.series, area:false});
-
-        // 风险类型分布环形图：真实标签，不足时 mock
-        const tags=((dash&&dash.top_risk_tags)||(st&&st.top_risk_tags)||[]).slice(0,5);
-        let donutItems;
-        if(tags.length){
-          const palette=['#ef4444','#f59e0b','#8b5cf6','#0ea5e9','#10b981'];
-          donutItems=tags.map((t,i)=>({name:clip(t.target_id,6), v:t.n, color:palette[i%palette.length]}));
-        } else {
-          donutItems=[{name:'销售误导',v:436,color:'#ef4444'},{name:'营销违规',v:312,color:'#f59e0b'},
-            {name:'电销违规',v:280,color:'#8b5cf6'},{name:'虚假宣传',v:152,color:'#0ea5e9'},{name:'合同外利益',v:67,color:'#10b981'}];
-        }
-        donutChart($('#riskDonut'), donutItems);
-
-        // 各省 TOP 8：优先真实省份分布，其次监管机关聚合，最后 mock
-        let provs;
-        if(dash && dash.province_distribution && dash.province_distribution.length){
-          provs=dash.province_distribution.map(p=>({name:p.province, v:p.count}));
-        } else {
-          provs = provFromRegulators(st&&st.top_regulators) || MOCK_PROV;
-        }
-        renderProvTop(provs.slice(0,8));
-      }catch(e){ $('#kpi').innerHTML=`<div class="card"><div class="empty">加载失败：${esc(e.message)}</div></div>`; }
-      renderRecent();
-    }
-    // 监管机关名 → 省份聚合
-    const REG2PROV=[['北京','北京'],['上海','上海'],['天津','天津'],['重庆','重庆'],['广东','广东'],['深圳','广东'],
-      ['江苏','江苏'],['浙江','浙江'],['宁波','浙江'],['山东','山东'],['青岛','山东'],['河南','河南'],['河北','河北'],
-      ['四川','四川'],['湖北','湖北'],['湖南','湖南'],['福建','福建'],['厦门','福建'],['辽宁','辽宁'],['大连','辽宁'],
-      ['陕西','陕西'],['安徽','安徽'],['江西','江西'],['山西','山西'],['黑龙江','黑龙江'],['吉林','吉林'],['内蒙古','内蒙古'],
-      ['广西','广西'],['云南','云南'],['贵州','贵州'],['甘肃','甘肃'],['宁夏','宁夏'],['海南','海南'],['青海','青海'],
-      ['西藏','西藏'],['新疆','新疆']];
-    function provFromRegulators(regs){
-      if(!regs || !regs.length) return null;
-      const agg={};
-      regs.forEach(r=>{ const name=r.target_id||''; for(const [kw,p] of REG2PROV){ if(name.includes(kw)){ agg[p]=(agg[p]||0)+r.n; break; } } });
-      const arr=Object.entries(agg).map(([name,v])=>({name,v})).sort((a,b)=>b.v-a.v);
-      return arr.length>=5 ? arr : null;
-    }
-    function renderProvTop(list){
-      const max=Math.max(1,...list.map(p=>p.v));
-      $('#provTop').innerHTML=list.map(p=>`<div class="hbar">
-        <div class="nm">${esc(p.name)}</div>
-        <div class="tk"><div class="fl" style="width:${(p.v/max*100).toFixed(0)}%"></div></div>
-        <div class="vv">${p.v}</div></div>`).join('');
-    }
-
-    function renderRecent(){
-      const box=$('#recentDetect');
-      if(!records.length){
-        // 无真实检测时展示 mock 示意，贴合原型
-        box.innerHTML=MOCK_RECENT.map(r=>recItemHtml(r)).join('');
-        return;
-      }
-      box.innerHTML = records.slice(0,5).map(r=>recItemHtml({
-        id:r.id, sub:(r.scene? clip(r.scene,10)+' · ':'')+(r.risks[0]||'风险检测'),
-        lvl:r.level, cnt:r.matches.length, time:r.time
-      })).join('');
-    }
-    const LVL_COLOR={hi:'#ef4444',mid:'#f59e0b',lo:'#10b981'};
-    const LVL_TXT={hi:'高风险',mid:'中风险',lo:'低风险'};
-    function recItemHtml(r){
-      return `<div class="rec-item">
-        <span class="rdot" style="background:${LVL_COLOR[r.lvl]||'#64748b'}"></span>
-        <div class="rmain"><div class="rid">${esc(r.id)}</div><div class="rsub">${esc(r.sub)}</div></div>
-        <span class="pill ${r.lvl}">${LVL_TXT[r.lvl]||'—'}</span>
-        <div class="rmeta">${r.cnt} 个案例<br>${esc(r.time)}</div></div>`;
-    }
-    // 最近检测记录（mock 示意）
-    const MOCK_RECENT=[
-      {id:'QT038',sub:'销售话术审核 · 虚假宣传',lvl:'hi',cnt:3,time:'10分钟前'},
-      {id:'QT007',sub:'营销宣传材料 · 承诺收益',lvl:'hi',cnt:1,time:'32分钟前'},
-      {id:'QT006',sub:'电销话术 · 诱导投保',lvl:'mid',cnt:2,time:'1小时前'},
-      {id:'QT005',sub:'银行网点推荐 · 销售误导',lvl:'mid',cnt:4,time:'2小时前'},
-      {id:'QT004',sub:'产品说明会 · 不当对比',lvl:'lo',cnt:1,time:'3小时前'},
-    ];
 
     // ============ 营销案例检查 ============
     const TYPE_META={ text:{ico:'📄',label:'文本'}, image:{ico:'🖼',label:'图片'}, video:{ico:'📹',label:'视频'}, audio:{ico:'🎙',label:'音频'} };
@@ -893,13 +764,13 @@
       $('#recBody').innerHTML = rows.length ? rows.map(r=>{
         const tm=TYPE_META[r.type]||TYPE_META.text;
         const caseHtml=r.cases.slice(0,3).map(c=>`<span class="rc"><b class="qid">${esc(c.id)}</b> ${esc(clip(c.org,6))}…</span>`).join('')
-          +`<a class="sugg-link">👁 查看详细案例</a>`;
+          +`<button type="button" class="sugg-link" data-audit-action="cases" data-audit-id="${esc(r.id)}">👁 查看详细案例</button>`;
         return `<tr>
           <td><b class="qid">${esc(r.id)}</b></td>
           <td class="muted"><span class="ic-in">${tm.ico}</span> ${esc(clip(r.content,18))}</td>
           <td>${r.tags.map(t=>`<span class="pill risk" style="margin:0 4px 4px 0;display:inline-block">${esc(t)}</span>`).join('')}</td>
           <td class="rel-links">${caseHtml}</td>
-          <td class="muted" style="max-width:220px">${esc(clip(r.sugg,44))}<br><a class="sugg-link">查看明细</a></td>
+          <td class="muted" style="max-width:220px">${esc(clip(r.sugg,44))}<br><button type="button" class="sugg-link" data-audit-action="record" data-audit-id="${esc(r.id)}">查看明细</button></td>
           <td class="faint" style="white-space:nowrap">${esc(r.time)}</td>
         </tr>`;
       }).join('') : '<tr><td colspan="6" class="empty">无匹配检测记录</td></tr>';
@@ -913,6 +784,67 @@
     $('#pgPrev').addEventListener('click',()=>{ if(auditPage>1){ auditPage--; renderAudit(); } });
     $('#pgNext').addEventListener('click',()=>{ auditPage++; renderAudit(); });
 
+    function caseFromMatch(match){
+      const evidence=(match.evidence||[]).map(item=>({text:item.text||'', source:item.source_type||''})).filter(item=>item.text);
+      return {
+        id:match.external_id||match.case_id||'—',
+        org:match.organization||'—',
+        title:match.title||'',
+        violation:match.violation_type||'',
+        tags:Array.isArray(match.tags)?match.tags:[],
+        reason:match.reason||'',
+        evidence,
+        score:Number(match.score)||0,
+      };
+    }
+    function auditTagHtml(tags){
+      return (tags||[]).map(tag=>`<span class="pill risk" style="margin:0 5px 5px 0;display:inline-block">${esc(tag)}</span>`).join('')||'<span class="faint">暂无标签</span>';
+    }
+    function openAuditDetail(record, mode){
+      if(!record) return;
+      const tm=TYPE_META[record.type]||TYPE_META.text;
+      if(mode==='cases'){
+        $('#auditDetailTitle').textContent=`${record.id} · 关联案例详情`;
+        $('#auditDetailBody').innerHTML=`<div class="detail-meta">
+          <div class="dm"><div class="dk">检查编号</div><div class="dv">${esc(record.id)}</div></div>
+          <div class="dm"><div class="dk">内容类型</div><div class="dv">${tm.ico} ${esc(tm.label)}</div></div>
+          <div class="dm"><div class="dk">关联案例数</div><div class="dv">${record.cases.length} 条</div></div>
+        </div><div class="detail-block"><div class="db-title">关联案例</div>
+          ${record.cases.length?record.cases.map(caseItem=>{
+            const evidence=caseItem.evidence&&caseItem.evidence[0];
+            return `<div class="detail-case"><div class="detail-case-head"><b>${esc(caseItem.id)}</b>
+              <span class="detail-case-org">${esc(caseItem.org||'—')}</span>
+              ${caseItem.score?`<span class="detail-score">匹配分 ${caseItem.score.toFixed(4)}</span>`:''}</div>
+              ${caseItem.title?`<div class="detail-reason">${esc(caseItem.title)}</div>`:''}
+              <div style="margin-top:8px">${auditTagHtml(caseItem.tags&&caseItem.tags.length?caseItem.tags:(caseItem.violation?[caseItem.violation]:[]))}</div>
+              <div class="detail-reason">${esc(caseItem.reason||'该案例与检测内容在风险类型和处罚事实方面相近。')}</div>
+              ${evidence?`<div class="detail-evidence"><b>证据片段：</b>${esc(evidence.text)}</div>`:''}</div>`;
+          }).join(''):'<div class="empty">暂无关联案例</div>'}</div>`;
+      }else{
+        $('#auditDetailTitle').textContent=`${record.id} · 检查明细`;
+        $('#auditDetailBody').innerHTML=`<div class="detail-meta">
+          <div class="dm"><div class="dk">检查编号</div><div class="dv">${esc(record.id)}</div></div>
+          <div class="dm"><div class="dk">内容类型</div><div class="dv">${tm.ico} ${esc(tm.label)}</div></div>
+          <div class="dm"><div class="dk">检查时间</div><div class="dv">${esc(record.time)}</div></div>
+        </div>
+        <div class="detail-block"><div class="db-title">输入内容</div><div class="detail-copy">${esc(record.content)}</div></div>
+        <div class="detail-block"><div class="db-title">风险标签</div><div>${auditTagHtml(record.tags)}</div></div>
+        <div class="detail-block"><div class="db-title">修改建议</div><div class="detail-copy">${esc(record.sugg)}</div></div>`;
+      }
+      $('#auditDetailMask').classList.add('open');
+    }
+    function closeAuditDetail(){ $('#auditDetailMask').classList.remove('open'); }
+    $('#recBody').addEventListener('click',e=>{
+      const control=e.target.closest('[data-audit-action][data-audit-id]');
+      if(!control) return;
+      const record=auditRecords.find(item=>item.id===control.dataset.auditId);
+      openAuditDetail(record,control.dataset.auditAction);
+    });
+    $('#auditDetailClose').addEventListener('click',closeAuditDetail);
+    $('#auditDetailDone').addEventListener('click',closeAuditDetail);
+    $('#auditDetailMask').addEventListener('click',e=>{ if(e.target.id==='auditDetailMask') closeAuditDetail(); });
+    document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('#auditDetailMask').classList.contains('open')) closeAuditDetail(); });
+
     // 首次进入时，用真实检索引擎回填预置样例的风险标签/关联案例/整改建议，
     // 让初始表格数据也来自真实后端而非写死（失败则保留原样例值）。
     let auditSeeded=false;
@@ -922,7 +854,7 @@
         try{
           const d=await post('/api/competition/search',{query_text:r.content, top_k:3});
           const tags=(d.risk_types||[]).slice(0,3);
-          const cases=(d.matches||[]).slice(0,3).map(m=>({id:m.external_id, org:clip(m.organization||'—',6)}));
+          const cases=(d.matches||[]).slice(0,3).map(caseFromMatch);
           if(tags.length) r.tags=tags;
           if(cases.length) r.cases=cases;
           if(d.suggestion) r.sugg=d.suggestion;
@@ -983,7 +915,7 @@
         // 优先走后端语义匹配；失败则回退本地启发式
         const d=await post('/api/competition/search',{query_text:text||fileName, top_k:3});
         tags=(d.risk_types||[]).slice(0,3);
-        cases=(d.matches||[]).slice(0,3).map(m=>({id:m.external_id,org:clip(m.organization||'—',6)}));
+        cases=(d.matches||[]).slice(0,3).map(caseFromMatch);
         sugg=d.suggestion||heuristicSugg(text);
       }catch(e){
         tags=heuristicTags(text); cases=[]; sugg=heuristicSugg(text);
@@ -1191,8 +1123,8 @@
       $('#newsTrack').innerHTML=newsHtml+newsHtml; // 复制一份用于 -50% 循环
       $('#newsTrack').style.animationDuration=(newsCount*4)+'s';
 
-      // ===== 底部：处罚趋势（示意）+ 处罚类型占比（真实）=====
-      lineChart($('#alertTrend'), {months:MOCK_TREND.months, series:MOCK_TREND.series, area:false});
+      // ===== 底部：处罚趋势（原型堆叠柱状图，示意）+ 处罚类型占比（真实）=====
+      stackedBarChart($('#alertTrend'), MOCK_TREND);
       const donutTags=(dash&&dash.top_risk_tags||[]).slice(0,5);
       const alertDonut = donutTags.length
         ? donutTags.map((t,i)=>({name:clip(t.target_id,6), v:t.n, color:RISK_PALETTE[i%RISK_PALETTE.length]}))
@@ -1208,9 +1140,8 @@
         const st=await api('/api/access/status');
         if(st.required && !st.authenticated){ location.href='/'; return; }
       }catch(e){ location.href='/'; return; }
-      // 默认进入「风险预警大图」；数据总览数据后台预取
+      // 默认进入「风险预警大图」
       go('alert');
-      loadOverview();
     })();
   </script>
 </body>
