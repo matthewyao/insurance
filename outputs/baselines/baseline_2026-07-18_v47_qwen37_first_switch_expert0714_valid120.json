@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "baseline_id": "v47_qwen37_first_switch_expert0714_valid120",
+  "label": "第一次将项目主 Embedding 从 BGE-M3 替换为千问后的整体基线提升",
+  "created_at": "2026-07-18T11:00:00+08:00",
+  "status": "accepted",
+  "decision": "Qwen 作为主 Embedding，BGE-M3 保留为离线回退",
+  "dataset": {
+    "source": "训练集_0714.xlsx / 300个训练集",
+    "annotations_path": "测试集/配套数据/retrieval_train_queries.jsonl",
+    "annotations_file_sha256": "75e6b69816fb720ca27d1cc4a2a5783d6fa2a6fcd210306c688033557ba47130",
+    "annotations_canonical_sha256": "159c4fa86dccaec7f33d97cb7be5e048780867660d22f3dc046244ce382156d8",
+    "total": 300,
+    "train": {
+      "count": 180,
+      "query_ids": [
+        "T001",
+        "T180"
+      ]
+    },
+    "validation": {
+      "count": 120,
+      "query_ids": [
+        "T181",
+        "T300"
+      ]
+    },
+    "changes_vs_previous_annotations": {
+      "query_text": 0,
+      "expected_risk_type": 17,
+      "relevant_cases": 12,
+      "affected_queries": 25
+    }
+  },
+  "experiment_controls": {
+    "same_annotations": true,
+    "same_case_corpus": true,
+    "same_retrieval_and_rerank_pipeline": true,
+    "validation_labels_used_for_supervision": false,
+    "trained_reranker": false,
+    "embedding_shape": [
+      3580,
+      1024
+    ]
+  },
+  "bge_m3_control": {
+    "provider": "remote_ollama_bge_m3_latest",
+    "metrics": {
+      "recall_at_1": 0.525,
+      "recall_at_3": 0.7417,
+      "recall_at_5": 0.8583,
+      "recall_at_10": 0.9083,
+      "mrr": 0.6589,
+      "ndcg_at_5": 0.6869,
+      "weighted_recall_at_5": 0.8264,
+      "risk_type_accuracy": 0.925,
+      "risk_f1": 0.5609,
+      "joint_at_5": 0.8
+    }
+  },
+  "qwen37_baseline": {
+    "provider": "remote_dashscope_qwen3_7_text_embedding",
+    "model": "qwen3.7-text-embedding",
+    "dimensions": 1024,
+    "document_text_type": "document",
+    "query_text_type": "query",
+    "query_instruct": "Given an insurance compliance review query, retrieve relevant regulatory enforcement cases and evidence passages.",
+    "strict_remote_mode": true,
+    "local_fallback_used": false,
+    "metrics": {
+      "recall_at_1": 0.5667,
+      "recall_at_3": 0.7917,
+      "recall_at_5": 0.8583,
+      "recall_at_10": 0.9,
+      "mrr": 0.6881,
+      "ndcg_at_5": 0.7067,
+      "weighted_recall_at_5": 0.8264,
+      "risk_type_accuracy": 0.9417,
+      "risk_f1": 0.5647,
+      "joint_at_5": 0.8083
+    }
+  },
+  "delta_qwen_vs_bge_same_labels": {
+    "recall_at_1": 0.0417,
+    "recall_at_3": 0.05,
+    "recall_at_5": 0.0,
+    "recall_at_10": -0.0083,
+    "mrr": 0.0292,
+    "ndcg_at_5": 0.0198,
+    "weighted_recall_at_5": 0.0,
+    "risk_type_accuracy": 0.0167,
+    "risk_f1": 0.0038,
+    "joint_at_5": 0.0083
+  },
+  "acceptance_gate": {
+    "recall_at_5_non_regression": true,
+    "mrr_improved": true,
+    "risk_f1_non_regression": true,
+    "accepted": true,
+    "note": "前 1 至 3 位排序明显提升；Recall@5 持平；Recall@10 下降 1 条样本。"
+  },
+  "local_smoke_test": {
+    "health_ok": true,
+    "embedding_provider": "remote_dashscope_qwen3_7_text_embedding",
+    "embedding_dimensions": 1024,
+    "result_count": 5,
+    "top_case_id": "C202"
+  }
+}

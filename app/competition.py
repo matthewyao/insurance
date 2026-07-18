@@ -5,6 +5,8 @@ import hashlib
 import json
 import os
 import re
+import time
+import urllib.error
 import urllib.request
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -22,6 +24,7 @@ from .text import normalize_space, split_tags
 
 
 DEFAULT_COMPETITION_DIR = Path(__file__).resolve().parents[1] / "测试集" / "配套数据"
+TRAIN_QUERIES_PATH = os.getenv("COMPETITION_TRAIN_QUERIES_PATH", "")
 DEFAULT_SUBMISSION_PATH = OUTPUT_DIR / "retrieval_submission.jsonl"
 DEFAULT_CASE_PROFILE_PATH = OUTPUT_DIR / "case_profiles" / "competition_case_profiles.jsonl"
 DEFAULT_RERANKER_PATH = OUTPUT_DIR / "reranker" / "fact_reranker_v29_risk_blend_clean_top100.json"
@@ -42,6 +45,12 @@ FACT_UNIT_MAX_PER_CASE = int(os.getenv("COMPETITION_FACT_UNIT_MAX_PER_CASE", "3"
 EMBEDDING_MODEL_NAME = os.getenv("COMPETITION_EMBEDDING_MODEL", "paraphrase-multilingual-MiniLM-L12-v2")
 REMOTE_EMBEDDING_URL = os.getenv("COMPETITION_REMOTE_EMBEDDING_URL", "http://127.0.0.1:11434/api/embed")
 REMOTE_EMBEDDING_MODEL = os.getenv("COMPETITION_REMOTE_EMBEDDING_MODEL", "bge-m3:latest")
+REMOTE_EMBEDDING_PROVIDER = os.getenv("COMPETITION_REMOTE_EMBEDDING_PROVIDER", "auto").strip().lower()
+REMOTE_EMBEDDING_API_KEY = os.getenv("COMPETITION_REMOTE_EMBEDDING_API_KEY", "")
+REMOTE_EMBEDDING_DIMENSIONS = int(os.getenv("COMPETITION_REMOTE_EMBEDDING_DIMENSIONS", "1024"))
+REMOTE_EMBEDDING_QUERY_INSTRUCT = os.getenv("COMPETITION_REMOTE_EMBEDDING_QUERY_INSTRUCT", "")
+REMOTE_EMBEDDING_STRICT = os.getenv("COMPETITION_REMOTE_EMBEDDING_STRICT", "0") == "1"
+REMOTE_EMBEDDING_RETRIES = int(os.getenv("COMPETITION_REMOTE_EMBEDDING_RETRIES", "3"))
 ENABLE_REMOTE_EMBEDDING = os.getenv("COMPETITION_REMOTE_EMBEDDING", "1") != "0" and bool(REMOTE_EMBEDDING_URL)
 REMOTE_EMBEDDING_BATCH_SIZE = int(os.getenv("COMPETITION_REMOTE_EMBEDDING_BATCH_SIZE", "8"))
 REMOTE_EMBEDDING_TIMEOUT = float(os.getenv("COMPETITION_REMOTE_EMBEDDING_TIMEOUT", "60"))
@@ -412,10 +421,13 @@ def data_paths(data_dir: str | Path = DEFAULT_COMPETITION_DIR) -> dict[str, Path
     root = Path(data_dir).expanduser()
     if not root.is_absolute():
         root = Path.cwd() / root
+    train_path = Path(TRAIN_QUERIES_PATH).expanduser() if TRAIN_QUERIES_PATH else root / "retrieval_train_queries.jsonl"
+    if not train_path.is_absolute():
+        train_path = root / train_path
     return {
         "root": root,
         "cases": root / "gold_extraction_cases.jsonl",
-        "train": root / "retrieval_train_queries.jsonl",
+        "train": train_path,
         "test": root / "test_questions.jsonl",
         "test_alt": root / "test_queries.jsonl",
         "labels": root / "test_gold_labels.jsonl",
@@ -1247,6 +1259,8 @@ def competition_search(
             "matches": [],
             "suggestion": build_suggestion(risk_names),
             "route_trace": [],
+            "embedding_provider": index.get("embedding_provider", "none"),
+            "embedding_dimensions": 0,
         }
     supervised = (
         labeled_query_hit(query_text, index, exclude_query_id=exclude_query_id, exclude_query_ids=excluded_supervision)
@@ -1472,6 +1486,17 @@ def competition_search(
         {"component": "竞赛风险归一化", "action": "根据 27 类风险字典、同义表达和营销话术规则识别风险类型。"},
         {"component": "标签/画像增强重排", "action": "对命中同类风险标签、近义标签、关键短语和训练案例画像的案例进行加权排序。"},
     ]
+    embedding_provider = str(index.get("embedding_provider", "none"))
+    embedding_matrix = index.get("embedding_matrix")
+    embedding_dimensions = int(embedding_matrix.shape[1]) if embedding_matrix is not None else 0
+    if embedding_provider.startswith("remote_"):
+        route_trace.insert(
+            1,
+            {
+                "component": "远程语义向量召回",
+                "action": f"使用 {embedding_provider} 的 {embedding_dimensions} 维向量计算查询与案例语义相似度。",
+            },
+        )
     if ENABLE_TRAINED_RERANKER and load_trained_reranker():
         route_trace.append(
             {
@@ -1518,6 +1543,8 @@ def competition_search(
         "matches": matches,
         "suggestion": build_suggestion(output_risk_names or risk_names),
         "route_trace": route_trace,
+        "embedding_provider": embedding_provider,
+        "embedding_dimensions": embedding_dimensions,
     }
 
 
@@ -1640,7 +1667,7 @@ def build_embedding_matrix_with_provider(texts: list[str]) -> tuple[Any | None, 
         return None, "none"
     remote_matrix = build_remote_embedding_matrix(texts)
     if remote_matrix is not None:
-        return remote_matrix, "remote_bge_m3"
+        return remote_matrix, remote_embedding_provider_label()
     matrix = build_local_embedding_matrix(texts)
     if matrix is not None:
         return matrix, "local_sentence_transformer"
@@ -1668,22 +1695,62 @@ def build_local_embedding_matrix(texts: list[str]) -> Any | None:
         return None
 
 
+def resolved_remote_embedding_provider() -> str:
+    if REMOTE_EMBEDDING_PROVIDER and REMOTE_EMBEDDING_PROVIDER != "auto":
+        return REMOTE_EMBEDDING_PROVIDER
+    url = REMOTE_EMBEDDING_URL.rstrip("/").lower()
+    if "/compatible-mode/v1" in url:
+        return "openai"
+    if "/services/embeddings/" in url:
+        return "dashscope"
+    return "ollama"
+
+
+def remote_embedding_provider_label() -> str:
+    provider = resolved_remote_embedding_provider()
+    safe_model = "".join(ch if ch.isalnum() else "_" for ch in REMOTE_EMBEDDING_MODEL).strip("_")
+    return f"remote_{provider}_{safe_model}"
+
+
 def remote_embed_url() -> str:
-    if REMOTE_EMBEDDING_URL.endswith("/api/embeddings"):
-        return REMOTE_EMBEDDING_URL[: -len("/api/embeddings")] + "/api/embed"
-    return REMOTE_EMBEDDING_URL
+    provider = resolved_remote_embedding_provider()
+    url = REMOTE_EMBEDDING_URL.rstrip("/")
+    if provider == "openai" and not url.endswith("/embeddings"):
+        return url + "/embeddings"
+    if provider == "dashscope" and "/services/embeddings/" not in url:
+        return url + "/services/embeddings/text-embedding/text-embedding"
+    if provider == "ollama" and url.endswith("/api/embeddings"):
+        return url[: -len("/api/embeddings")] + "/api/embed"
+    return url
 
 
 def embedding_cache_path() -> Path:
     safe_model = "".join(ch if ch.isalnum() else "_" for ch in REMOTE_EMBEDDING_MODEL).strip("_")
+    provider = resolved_remote_embedding_provider()
+    if provider != "ollama":
+        safe_model = f"{safe_model}_{provider}_{REMOTE_EMBEDDING_DIMENSIONS}d"
     return OUTPUT_DIR / "embedding_cache" / f"{safe_model}_remote_embeddings.jsonl"
 
 
-def embedding_cache_key(text: str) -> str:
+def embedding_cache_key(text: str, text_type: str = "document") -> str:
     # 截断点可能刚好落在空格上；再次去除首尾空格，确保原始文本和
     # 已规范化/截断文本得到同一个缓存 key。
     normalized = normalize_space(text)[:REMOTE_EMBEDDING_MAX_CHARS].strip()
-    payload = f"{REMOTE_EMBEDDING_MODEL}\n{normalized}"
+    if resolved_remote_embedding_provider() == "ollama":
+        # 保持旧 BGE-M3 缓存键兼容，避免无意义地重建 100+ MB 缓存。
+        payload = f"{REMOTE_EMBEDDING_MODEL}\n{normalized}"
+    else:
+        instruct = REMOTE_EMBEDDING_QUERY_INSTRUCT if text_type == "query" else ""
+        payload = "\n".join(
+            [
+                resolved_remote_embedding_provider(),
+                REMOTE_EMBEDDING_MODEL,
+                str(REMOTE_EMBEDDING_DIMENSIONS),
+                text_type,
+                instruct,
+                normalized,
+            ]
+        )
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
@@ -1726,34 +1793,101 @@ def append_embedding_cache(items: list[tuple[str, list[float]]]) -> None:
             fh.write(json.dumps({"key": key, "embedding": embedding}, ensure_ascii=False) + "\n")
 
 
-def remote_embedding_request(texts: list[str]) -> list[list[float]] | None:
+def remote_embedding_request(texts: list[str], text_type: str = "document") -> list[list[float]] | None:
     if not ENABLE_REMOTE_EMBEDDING or not texts:
         return None
-    payload = json.dumps({"model": REMOTE_EMBEDDING_MODEL, "input": texts}, ensure_ascii=False).encode("utf-8")
+    provider = resolved_remote_embedding_provider()
+    if provider == "dashscope":
+        parameters: dict[str, Any] = {
+            "dimension": REMOTE_EMBEDDING_DIMENSIONS,
+            "output_type": "dense",
+            "text_type": text_type,
+        }
+        if text_type == "query" and REMOTE_EMBEDDING_QUERY_INSTRUCT:
+            parameters["instruct"] = REMOTE_EMBEDDING_QUERY_INSTRUCT
+        request_body: dict[str, Any] = {
+            "model": REMOTE_EMBEDDING_MODEL,
+            "input": {"texts": texts},
+            "parameters": parameters,
+        }
+    elif provider == "openai":
+        request_body = {
+            "model": REMOTE_EMBEDDING_MODEL,
+            "input": texts,
+            "dimensions": REMOTE_EMBEDDING_DIMENSIONS,
+            "encoding_format": "float",
+        }
+    else:
+        request_body = {"model": REMOTE_EMBEDDING_MODEL, "input": texts}
+    headers = {"Content-Type": "application/json"}
+    if REMOTE_EMBEDDING_API_KEY:
+        headers["Authorization"] = f"Bearer {REMOTE_EMBEDDING_API_KEY}"
     request = urllib.request.Request(
         remote_embed_url(),
-        data=payload,
-        headers={"Content-Type": "application/json"},
+        data=json.dumps(request_body, ensure_ascii=False).encode("utf-8"),
+        headers=headers,
         method="POST",
     )
-    try:
-        with urllib.request.urlopen(request, timeout=REMOTE_EMBEDDING_TIMEOUT) as response:
-            data = json.loads(response.read().decode("utf-8"))
-    except Exception:
+    data: dict[str, Any] | None = None
+    last_error = ""
+    for attempt in range(max(1, REMOTE_EMBEDDING_RETRIES)):
+        try:
+            with urllib.request.urlopen(request, timeout=REMOTE_EMBEDDING_TIMEOUT) as response:
+                data = json.loads(response.read().decode("utf-8"))
+            break
+        except urllib.error.HTTPError as exc:
+            try:
+                detail = exc.read().decode("utf-8", errors="replace")[:500]
+            except Exception:
+                detail = ""
+            last_error = f"HTTP {exc.code}: {detail or exc.reason}"
+            if exc.code < 500 and exc.code != 429:
+                break
+        except Exception as exc:
+            last_error = f"{type(exc).__name__}: {exc}"
+        if attempt + 1 < max(1, REMOTE_EMBEDDING_RETRIES):
+            time.sleep(min(2**attempt, 4))
+    if data is None:
+        if REMOTE_EMBEDDING_STRICT:
+            raise RuntimeError(f"远程向量请求失败（{provider}）：{last_error or '未知错误'}")
         return None
-    embeddings = data.get("embeddings") or data.get("embedding")
+    if provider == "dashscope":
+        items = data.get("output", {}).get("embeddings") or []
+        if isinstance(items, list):
+            items = sorted(items, key=lambda item: int(item.get("text_index", 0)))
+            embeddings = [item.get("embedding") for item in items]
+        else:
+            embeddings = None
+    elif provider == "openai":
+        items = data.get("data") or []
+        if isinstance(items, list):
+            items = sorted(items, key=lambda item: int(item.get("index", 0)))
+            embeddings = [item.get("embedding") for item in items]
+        else:
+            embeddings = None
+    else:
+        embeddings = data.get("embeddings") or data.get("embedding")
     if isinstance(embeddings, list) and embeddings and isinstance(embeddings[0], (int, float)):
         embeddings = [embeddings]
     if not isinstance(embeddings, list) or len(embeddings) != len(texts):
+        if REMOTE_EMBEDDING_STRICT:
+            raise RuntimeError(
+                f"远程向量响应格式不正确（{provider}）：期望 {len(texts)} 条，实际 "
+                f"{len(embeddings) if isinstance(embeddings, list) else '非列表'}"
+            )
+        return None
+    if any(not isinstance(item, list) or not item for item in embeddings):
+        if REMOTE_EMBEDDING_STRICT:
+            raise RuntimeError(f"远程向量响应包含空向量（{provider}）")
         return None
     return embeddings
 
 
-def remote_embed_texts(texts: list[str]) -> list[list[float]] | None:
+def remote_embed_texts(texts: list[str], text_type: str = "document") -> list[list[float]] | None:
     if not ENABLE_REMOTE_EMBEDDING or not texts:
         return None
     normalized = [normalize_space(text)[:REMOTE_EMBEDDING_MAX_CHARS] for text in texts]
-    keys = [embedding_cache_key(text) for text in normalized]
+    keys = [embedding_cache_key(text, text_type=text_type) for text in normalized]
     cache = load_embedding_cache()
     result: list[list[float] | None] = [cache.get(key) for key in keys]
     missing_positions = [idx for idx, item in enumerate(result) if item is None]
@@ -1762,7 +1896,7 @@ def remote_embed_texts(texts: list[str]) -> list[list[float]] | None:
     for start in range(0, len(missing_positions), batch_size):
         positions = missing_positions[start : start + batch_size]
         batch_texts = [normalized[idx] for idx in positions]
-        embeddings = remote_embedding_request(batch_texts)
+        embeddings = remote_embedding_request(batch_texts, text_type=text_type)
         if embeddings is None:
             return None
         for idx, embedding in zip(positions, embeddings):
@@ -1785,6 +1919,8 @@ def build_remote_embedding_matrix(texts: list[str]) -> Any | None:
         matrix = matrix / np.maximum(norms, 1e-12)
         return matrix
     except Exception:
+        if REMOTE_EMBEDDING_STRICT:
+            raise
         return None
 
 
@@ -1792,11 +1928,11 @@ def embedding_similarity_scores(query_text: str, index: dict[str, Any]) -> Any:
     matrix = index.get("embedding_matrix")
     if matrix is None:
         return []
-    if index.get("embedding_provider") == "remote_bge_m3":
+    if str(index.get("embedding_provider", "")).startswith("remote_"):
         try:
             import numpy as np
 
-            query_embeddings = remote_embed_texts([query_text])
+            query_embeddings = remote_embed_texts([query_text], text_type="query")
             if not query_embeddings:
                 return []
             query_vec = np.nan_to_num(np.asarray(query_embeddings, dtype="float32"), nan=0.0, posinf=0.0, neginf=0.0)
@@ -1804,6 +1940,8 @@ def embedding_similarity_scores(query_text: str, index: dict[str, Any]) -> Any:
             matrix = np.nan_to_num(np.asarray(matrix, dtype="float32"), nan=0.0, posinf=0.0, neginf=0.0)
             return np.dot(matrix, query_vec[0])
         except Exception:
+            if REMOTE_EMBEDDING_STRICT:
+                raise
             return []
     model = load_embedding_model()
     if model is None:
@@ -2023,7 +2161,7 @@ def labeled_example_similarity_scores(query_text: str, classifier: dict[str, Any
     try:
         import numpy as np
 
-        query_embeddings = remote_embed_texts([query_text])
+        query_embeddings = remote_embed_texts([query_text], text_type="query")
         if not query_embeddings:
             return text_scores
         query_vec = np.nan_to_num(np.asarray(query_embeddings, dtype="float32"), nan=0.0, posinf=0.0, neginf=0.0)
@@ -3233,6 +3371,7 @@ def evaluate_training_set(
     top_k: int = 5,
     limit: int = 0,
     dataset: str = "train",
+    write_latest: bool = True,
 ) -> dict:
     paths = data_paths(data_dir)
     dataset_name, queries = evaluation_queries(paths["root"], dataset)
@@ -3364,8 +3503,12 @@ def evaluate_training_set(
         "error_count": len(errors),
         "errors": errors[:80],
     }
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    (OUTPUT_DIR / "competition_evaluation_latest.json").write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
+    if write_latest:
+        OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+        (OUTPUT_DIR / "competition_evaluation_latest.json").write_text(
+            json.dumps(output, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
     return output
 
 
