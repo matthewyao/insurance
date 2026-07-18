@@ -516,11 +516,22 @@
   <script>
     const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
     const RISK_LEVEL = {0:'lo',1:'mid',2:'hi'};
+    const ACCESS_STORAGE_KEY = 'insuranceComplianceAccessKey';
+    let accessKey = localStorage.getItem(ACCESS_STORAGE_KEY) || sessionStorage.getItem(ACCESS_STORAGE_KEY) || '';
     let auditLoaded = false;
 
+    function clearStoredAccessKey(){
+      accessKey = '';
+      localStorage.removeItem(ACCESS_STORAGE_KEY);
+      sessionStorage.removeItem(ACCESS_STORAGE_KEY);
+    }
+
     async function api(url, opts){
-      const r = await fetch(url, {credentials:'same-origin', ...(opts||{})});
-      if (r.status===401){ location.href='/'; throw new Error('未登录'); }
+      const options = {credentials:'same-origin', ...(opts||{})};
+      const headers = new Headers(options.headers || {});
+      if(accessKey) headers.set('X-Access-Key', accessKey);
+      const r = await fetch(url, {...options, headers});
+      if (r.status===401){ clearStoredAccessKey(); location.href='/'; throw new Error('未登录'); }
       const ct = r.headers.get('content-type')||'';
       const d = ct.includes('json') ? await r.json() : await r.text();
       if (!r.ok) throw new Error((d&&d.detail)||'请求失败');
@@ -670,7 +681,7 @@
       if(page==='alert' && !alertLoaded) loadAlert();
     }
     $('#nav').addEventListener('click', e=>{ const b=e.target.closest('button[data-page]'); if(b) go(b.dataset.page); });
-    $('#logout').addEventListener('click', async()=>{ try{ await post('/api/access/logout',{}); }catch(e){} location.href='/'; });
+    $('#logout').addEventListener('click', async()=>{ try{ await post('/api/access/logout',{}); }catch(e){} clearStoredAccessKey(); location.href='/'; });
 
     // ============ 营销案例检查 ============
     const TYPE_META={ text:{ico:'📄',label:'文本'}, image:{ico:'🖼',label:'图片'}, video:{ico:'📹',label:'视频'}, audio:{ico:'🎙',label:'音频'} };
