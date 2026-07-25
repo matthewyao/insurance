@@ -7,7 +7,7 @@ import random
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -26,9 +26,11 @@ from .competition import (
     read_jsonl,
 )
 from .db import init_db, reset_db, rows_to_dicts, connect
+from .dashboard import dashboard_stats
 from .ingest import import_path
 from .open_source import component_status, export_case_docs
-from .retrieval import search_cases, stats, dashboard_stats
+from .retrieval import search_cases, stats
+from .risk_tags import risk_tag_catalog
 from .text import split_tags
 from .workflow import audit_text
 
@@ -176,18 +178,19 @@ async def require_access_key(request: Request, call_next):
 
 @app.get("/")
 def index():
-    # 默认进入原首页（项目介绍页），点击「管理后台」再跳转到新控制台 /app
-    return FileResponse(STATIC_DIR / "index.html")
+    # IP 根路径直接进入管理后台首页。
+    return FileResponse(STATIC_DIR / "app.html")
 
 
 @app.get("/app")
 def app_console():
-    return FileResponse(STATIC_DIR / "app.html")
+    # 兼容旧书签，统一收敛到根路径。
+    return RedirectResponse(url="/", status_code=307)
 
 
 @app.get("/app/")
 def app_console_slash():
-    return FileResponse(STATIC_DIR / "app.html")
+    return RedirectResponse(url="/", status_code=307)
 
 
 @app.get("/login")
@@ -248,6 +251,12 @@ def health():
 @app.get("/api/stats")
 def get_stats():
     return stats()
+
+
+@app.get("/api/risk-tags")
+def get_risk_tags():
+    """附件 Sheet 2 的完整风险标签目录及其案例覆盖情况。"""
+    return risk_tag_catalog()
 
 
 @app.get("/api/stats/dashboard")
@@ -371,8 +380,8 @@ def competition_test_question_recall_api(request: CompetitionTestRecallRequest):
 
 
 @app.get("/api/competition/cases")
-def competition_cases_api(limit: int = 50, risk_tag: str = "", query: str = ""):
-    return list_competition_cases(limit=limit, risk_tag=risk_tag, query=query)
+def competition_cases_api(limit: int = 50, risk_tag: str = "", query: str = "", offset: int = 0):
+    return list_competition_cases(limit=limit, risk_tag=risk_tag, query=query, offset=offset)
 
 
 @app.post("/api/competition/submission/generate")

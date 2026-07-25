@@ -19,7 +19,7 @@ from sklearn.metrics.pairwise import cosine_similarity
 from .config import OUTPUT_DIR, TOP_K
 from .db import connect, init_db, reset_db
 from .ingest import insert_case_with_conn
-from .retrieval import stats
+from .retrieval import _province_of, stats
 from .text import normalize_space, split_tags
 
 
@@ -3824,29 +3824,133 @@ def validate_submission_rows(rows: list[dict], expected_count: int) -> dict:
     return {"ok": not issues, "issues": issues[:20], "issue_count": len(issues)}
 
 
-def list_competition_cases(limit: int = 50, risk_tag: str = "", query: str = "") -> dict:
+def extract_violation_behavior(content: str) -> str:
+    """从案例正文中提取竞赛数据写入的“违规行为”段。"""
+    text = str(content or "").strip()
+    match = re.search(
+        r"(?:^|\n)违规行为[：:]\s*(.*?)(?=\n(?:处罚内容|案例摘要|营销相关性)[：:]|$)",
+        text,
+        flags=re.DOTALL,
+    )
+    return normalize_space(match.group(1) if match else text)
+
+
+def extract_case_summary(content: str) -> str:
+    """从案例正文中提取竞赛数据写入的“案例摘要”段。"""
+    text = str(content or "").strip()
+    match = re.search(
+        r"(?:^|\n)案例摘要[：:]\s*(.*?)(?=\n营销相关性[：:]|$)",
+        text,
+        flags=re.DOTALL,
+    )
+    return normalize_space(match.group(1) if match else "")
+
+
+_AMOUNT_UNIT_TO_WAN = {"亿元": 10_000.0, "亿": 10_000.0, "万元": 1.0, "万": 1.0, "元": 0.0001}
+_CASE_AMOUNT_PATTERN = re.compile(
+    r"(?:涉及|累计|涉案|合计|共计)[^，。；;\n]{0,8}?(?:金额|费用|保费)?\s*"
+    r"([0-9]+(?:\.[0-9]+)?)\s*(亿元|亿|万元|万|元)"
+)
+_PENALTY_AMOUNT_PATTERN = re.compile(
+    r"(?:罚款|处罚款|处以罚款|并处罚款)[^0-9，。；;\n]{0,8}"
+    r"([0-9]+(?:\.[0-9]+)?)\s*(亿元|亿|万元|万|元)"
+)
+
+
+def _amounts_to_wan(matches: list[tuple[str, str]]) -> float:
+    return round(
+        sum(float(amount) * _AMOUNT_UNIT_TO_WAN[unit] for amount, unit in matches),
+        4,
+    )
+
+
+def extract_case_amount_wan(violation_behavior: str) -> float:
+    """提取违规事实中的涉案/涉及金额，统一换算为万元。"""
+    return _amounts_to_wan(_CASE_AMOUNT_PATTERN.findall(str(violation_behavior or "")))
+
+
+def extract_penalty_amount_wan(penalty_action: str, stored_amount: object = None) -> float:
+    """提取处罚内容中的罚款金额，统一换算为万元。"""
+    parsed = _amounts_to_wan(_PENALTY_AMOUNT_PATTERN.findall(str(penalty_action or "")))
+    if parsed > 0:
+        return parsed
+    try:
+        return round(max(0.0, float(stored_amount or 0)), 4)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def infer_case_region(region: str, regulator: str, organization: str) -> str:
+    """优先使用入库地区，缺失时从监管机关或机构名称推断标准行政区。"""
+    existing = normalize_space(region)
+    if existing:
+        return existing
+    short = _province_of(normalize_space(regulator)) or _province_of(normalize_space(organization))
+    if not short:
+        return ""
+    if short in {"北京", "上海", "天津", "重庆"}:
+        return f"{short}市"
+    autonomous_regions = {
+        "内蒙古": "内蒙古自治区",
+        "广西": "广西壮族自治区",
+        "西藏": "西藏自治区",
+        "宁夏": "宁夏回族自治区",
+        "新疆": "新疆维吾尔自治区",
+    }
+    if short in autonomous_regions:
+        return autonomous_regions[short]
+    if short in {"香港", "澳门"}:
+        return f"{short}特别行政区"
+    if short == "台湾":
+        return "台湾省"
+    return f"{short}省"
+
+
+def list_competition_cases(limit: int = 50, risk_tag: str = "", query: str = "", offset: int = 0) -> dict:
     limit = max(1, min(limit, 500))
+    offset = max(0, offset)
     clauses = []
     params: list[Any] = []
     if risk_tag:
         clauses.append("(tags LIKE ? OR violation_type LIKE ?)")
         params.extend([f"%{risk_tag}%", f"%{risk_tag}%"])
     if query:
-        clauses.append("(external_id LIKE ? OR title LIKE ? OR content LIKE ? OR organization LIKE ?)")
-        params.extend([f"%{query}%", f"%{query}%", f"%{query}%", f"%{query}%"])
+        clauses.append(
+            "(external_id LIKE ? OR title LIKE ? OR content LIKE ? OR organization LIKE ? "
+            "OR regulator LIKE ? OR region LIKE ? OR tags LIKE ? OR violation_type LIKE ? OR penalty_action LIKE ?)"
+        )
+        params.extend([f"%{query}%"] * 9)
     where = "WHERE " + " AND ".join(clauses) if clauses else ""
     with connect() as conn:
+        total = conn.execute(
+            f"SELECT COUNT(*) AS n FROM cases {where}",
+            params,
+        ).fetchone()["n"]
         rows = conn.execute(
             f"""
-            SELECT external_id, title, organization, regulator, violation_type, tags, penalty_action, source_file
+            SELECT external_id, title, organization, regulator, region, violation_type, tags,
+                   penalty_amount, penalty_action, content, source_file
             FROM cases
             {where}
             ORDER BY external_id
-            LIMIT ?
+            LIMIT ? OFFSET ?
             """,
-            [*params, limit],
+            [*params, limit, offset],
         ).fetchall()
-    return {"items": [dict(row) for row in rows]}
+    items = []
+    for row in rows:
+        item = dict(row)
+        content = item.pop("content", "")
+        item["violation_behavior"] = extract_violation_behavior(content)
+        item["case_summary"] = extract_case_summary(content) or normalize_space(item.get("title"))
+        item["region"] = infer_case_region(item.get("region", ""), item.get("regulator", ""), item.get("organization", ""))
+        item["case_amount_wan"] = extract_case_amount_wan(item["violation_behavior"])
+        item["penalty_amount_wan"] = extract_penalty_amount_wan(
+            item.get("penalty_action", ""),
+            item.pop("penalty_amount", None),
+        )
+        items.append(item)
+    return {"items": items, "total": total, "limit": limit, "offset": offset}
 
 
 def evaluation_error_summary(errors: list[dict]) -> list[dict]:

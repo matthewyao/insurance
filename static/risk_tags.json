@@ -1,0 +1,1411 @@
+{
+  "source_file": "案例库和风险标签_补充完成(2).xlsx",
+  "source_sheet": "风险标签",
+  "total": 135,
+  "official_count": 27,
+  "supplemental_count": 108,
+  "category_count": 12,
+  "case_count": 500,
+  "categories": [
+    {
+      "name": "营销违规",
+      "count": 19
+    },
+    {
+      "name": "销售误导",
+      "count": 18
+    },
+    {
+      "name": "销售渠道",
+      "count": 12
+    },
+    {
+      "name": "合规问题",
+      "count": 12
+    },
+    {
+      "name": "售后违规",
+      "count": 11
+    },
+    {
+      "name": "财务违规",
+      "count": 11
+    },
+    {
+      "name": "管理问题",
+      "count": 11
+    },
+    {
+      "name": "营销活动",
+      "count": 10
+    },
+    {
+      "name": "承保理赔违规",
+      "count": 10
+    },
+    {
+      "name": "资金运用违规",
+      "count": 10
+    },
+    {
+      "name": "保险欺诈",
+      "count": 10
+    },
+    {
+      "name": "其他",
+      "count": 1
+    }
+  ],
+  "tags": [
+    {
+      "source_row": 2,
+      "category": "销售误导",
+      "risk_tag": "欺骗投保人",
+      "description": "以虚假或引人误解的方式欺骗投保人、被保险人或受益人",
+      "source_type": "官方提供",
+      "is_supplemental": false,
+      "related_case_count": 96,
+      "coverage_pct": 19.2
+    },
+    {
+      "source_row": 3,
+      "category": "销售误导",
+      "risk_tag": "销售误导",
+      "description": "在保险销售过程中对产品进行误导性陈述",
+      "source_type": "官方提供",
+      "is_supplemental": false,
+      "related_case_count": 60,
+      "coverage_pct": 12.0
+    },
+    {
+      "source_row": 4,
+      "category": "销售误导",
+      "risk_tag": "夸大收益",
+      "description": "夸大保险产品的预期收益或投资回报",
+      "source_type": "官方提供",
+      "is_supplemental": false,
+      "related_case_count": 23,
+      "coverage_pct": 4.6
+    },
+    {
+      "source_row": 5,
+      "category": "营销违规",
+      "risk_tag": "虚假宣传",
+      "description": "对保险产品进行虚假或夸大宣传",
+      "source_type": "官方提供",
+      "is_supplemental": false,
+      "related_case_count": 57,
+      "coverage_pct": 11.4
+    },
+    {
+      "source_row": 6,
+      "category": "营销违规",
+      "risk_tag": "合同外利益",
+      "description": "给予投保人保险合同约定以外的利益",
+      "source_type": "官方提供",
+      "is_supplemental": false,
+      "related_case_count": 130,
+      "coverage_pct": 26.0
+    },
+    {
+      "source_row": 7,
+      "category": "营销违规",
+      "risk_tag": "赠送利益",
+      "description": "以赠送礼品、服务等方式诱导投保",
+      "source_type": "官方提供",
+      "is_supplemental": false,
+      "related_case_count": 37,
+      "coverage_pct": 7.4
+    },
+    {
+      "source_row": 8,
+      "category": "营销违规",
+      "risk_tag": "回扣返佣",
+      "description": "向投保人返还保费或提供回扣",
+      "source_type": "官方提供",
+      "is_supplemental": false,
+      "related_case_count": 50,
+      "coverage_pct": 10.0
+    },
+    {
+      "source_row": 9,
+      "category": "营销活动",
+      "risk_tag": "产品说明会违规",
+      "description": "产品说明会内容存在误导或数据不实",
+      "source_type": "官方提供",
+      "is_supplemental": false,
+      "related_case_count": 38,
+      "coverage_pct": 7.6
+    },
+    {
+      "source_row": 10,
+      "category": "营销活动",
+      "risk_tag": "培训材料违规",
+      "description": "销售培训材料存在误导或违规内容",
+      "source_type": "官方提供",
+      "is_supplemental": false,
+      "related_case_count": 12,
+      "coverage_pct": 2.4
+    },
+    {
+      "source_row": 11,
+      "category": "售后违规",
+      "risk_tag": "回访违规",
+      "description": "客户回访过程中存在误导或信息不实",
+      "source_type": "官方提供",
+      "is_supplemental": false,
+      "related_case_count": 3,
+      "coverage_pct": 0.6
+    },
+    {
+      "source_row": 12,
+      "category": "销售渠道",
+      "risk_tag": "电销违规",
+      "description": "电话销售过程中存在违规行为",
+      "source_type": "官方提供",
+      "is_supplemental": false,
+      "related_case_count": 68,
+      "coverage_pct": 13.6
+    },
+    {
+      "source_row": 13,
+      "category": "营销违规",
+      "risk_tag": "不当比较",
+      "description": "不当将本公司产品与其他公司产品进行比较",
+      "source_type": "官方提供",
+      "is_supplemental": false,
+      "related_case_count": 6,
+      "coverage_pct": 1.2
+    },
+    {
+      "source_row": 14,
+      "category": "营销违规",
+      "risk_tag": "贬低竞品",
+      "description": "贬低或诋毁其他保险公司产品",
+      "source_type": "官方提供",
+      "is_supplemental": false,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 15,
+      "category": "营销违规",
+      "risk_tag": "绝对化表述",
+      "description": "使用最高级、绝对化或无法证实的表述",
+      "source_type": "官方提供",
+      "is_supplemental": false,
+      "related_case_count": 48,
+      "coverage_pct": 9.6
+    },
+    {
+      "source_row": 16,
+      "category": "销售误导",
+      "risk_tag": "承诺收益",
+      "description": "对保险产品的收益做出承诺性表述",
+      "source_type": "官方提供",
+      "is_supplemental": false,
+      "related_case_count": 33,
+      "coverage_pct": 6.6
+    },
+    {
+      "source_row": 17,
+      "category": "销售误导",
+      "risk_tag": "保证收益",
+      "description": "保证保险产品的收益率或回报",
+      "source_type": "官方提供",
+      "is_supplemental": false,
+      "related_case_count": 5,
+      "coverage_pct": 1.0
+    },
+    {
+      "source_row": 18,
+      "category": "销售误导",
+      "risk_tag": "弱化风险提示",
+      "description": "弱化或回避保险产品的风险提示",
+      "source_type": "官方提供",
+      "is_supplemental": false,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 19,
+      "category": "销售误导",
+      "risk_tag": "隐瞒重要信息",
+      "description": "隐瞒或未充分告知重要合同信息",
+      "source_type": "官方提供",
+      "is_supplemental": false,
+      "related_case_count": 23,
+      "coverage_pct": 4.6
+    },
+    {
+      "source_row": 20,
+      "category": "销售误导",
+      "risk_tag": "虚构收益率",
+      "description": "虚构或编造不存在的收益率数据",
+      "source_type": "官方提供",
+      "is_supplemental": false,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 21,
+      "category": "营销违规",
+      "risk_tag": "诱导投保",
+      "description": "使用不当手段诱导消费者投保",
+      "source_type": "官方提供",
+      "is_supplemental": false,
+      "related_case_count": 15,
+      "coverage_pct": 3.0
+    },
+    {
+      "source_row": 22,
+      "category": "营销违规",
+      "risk_tag": "避债避税",
+      "description": "宣传保险具有规避债务或税收的功能",
+      "source_type": "官方提供",
+      "is_supplemental": false,
+      "related_case_count": 2,
+      "coverage_pct": 0.4
+    },
+    {
+      "source_row": 23,
+      "category": "财务违规",
+      "risk_tag": "虚列费用套取资金",
+      "description": "通过虚假列支费用套取资金",
+      "source_type": "官方提供",
+      "is_supplemental": false,
+      "related_case_count": 74,
+      "coverage_pct": 14.8
+    },
+    {
+      "source_row": 24,
+      "category": "管理问题",
+      "risk_tag": "代理人管理不到位",
+      "description": "对保险代理人管理不善导致违规",
+      "source_type": "官方提供",
+      "is_supplemental": false,
+      "related_case_count": 9,
+      "coverage_pct": 1.8
+    },
+    {
+      "source_row": 25,
+      "category": "销售渠道",
+      "risk_tag": "委托无资质机构销售",
+      "description": "委托不具有合法资质的机构从事保险销售",
+      "source_type": "官方提供",
+      "is_supplemental": false,
+      "related_case_count": 24,
+      "coverage_pct": 4.8
+    },
+    {
+      "source_row": 26,
+      "category": "合规问题",
+      "risk_tag": "未按规定使用费率条款",
+      "description": "未按监管备案的费率和条款执行",
+      "source_type": "官方提供",
+      "is_supplemental": false,
+      "related_case_count": 30,
+      "coverage_pct": 6.0
+    },
+    {
+      "source_row": 27,
+      "category": "合规问题",
+      "risk_tag": "客户信息不真实",
+      "description": "客户信息记录虚假或不真实",
+      "source_type": "官方提供",
+      "is_supplemental": false,
+      "related_case_count": 3,
+      "coverage_pct": 0.6
+    },
+    {
+      "source_row": 28,
+      "category": "其他",
+      "risk_tag": "其他",
+      "description": "其他类型的违规行为",
+      "source_type": "官方提供",
+      "is_supplemental": false,
+      "related_case_count": 103,
+      "coverage_pct": 20.6
+    },
+    {
+      "source_row": 29,
+      "category": "销售误导",
+      "risk_tag": "代签名违规",
+      "description": "在保险销售过程中，代替或诱导投保人、被保险人签署投保单等相关文件",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 30,
+      "category": "销售误导",
+      "risk_tag": "隐瞒免责条款",
+      "description": "未向投保人充分告知保险合同中的免责条款、责任免除事项",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 31,
+      "category": "销售误导",
+      "risk_tag": "虚假产品演示",
+      "description": "通过虚假的利益演示、分红演示误导投保人对产品收益的认知",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 32,
+      "category": "销售误导",
+      "risk_tag": "片面宣传",
+      "description": "仅宣传产品优势，刻意回避产品不足、风险、限制条款",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 33,
+      "category": "销售误导",
+      "risk_tag": "混淆产品概念",
+      "description": "将保险产品与银行理财、基金、信托等其他金融产品混淆，误导消费者",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 34,
+      "category": "销售误导",
+      "risk_tag": "违规承诺损失",
+      "description": "向投保人承诺承担投资损失、保证本金不受损失等违规承诺",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 35,
+      "category": "销售误导",
+      "risk_tag": "误导性解读监管政策",
+      "description": "对监管政策进行误导性解读，利用监管名义进行营销宣传",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 36,
+      "category": "销售误导",
+      "risk_tag": "代抄风险提示语",
+      "description": "代替投保人抄写风险提示语句，未履行法定告知义务",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 37,
+      "category": "销售误导",
+      "risk_tag": "销售非保险金融产品",
+      "description": "违规向消费者销售非保险金融产品，或捆绑销售其他金融产品",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 38,
+      "category": "销售误导",
+      "risk_tag": "误导性销售话术",
+      "description": "使用具有误导性、歧义性的话术进行产品推介，误导投保人",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 39,
+      "category": "营销违规",
+      "risk_tag": "商业贿赂",
+      "description": "为获取业务向相关方支付商业贿赂、不正当利益",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 40,
+      "category": "营销违规",
+      "risk_tag": "虚假广告",
+      "description": "发布虚假、夸大的保险产品广告，误导消费者",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 41,
+      "category": "营销违规",
+      "risk_tag": "不正当竞争",
+      "description": "使用不正当手段进行市场竞争，扰乱保险市场秩序",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 42,
+      "category": "营销违规",
+      "risk_tag": "违规使用监管名义",
+      "description": "未经授权使用监管部门及其工作人员的名义、形象进行商业宣传",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 43,
+      "category": "营销违规",
+      "risk_tag": "虚假营销活动",
+      "description": "举办虚假的营销活动、抽奖活动，诱导消费者投保",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 44,
+      "category": "营销违规",
+      "risk_tag": "诱导退保/转保",
+      "description": "诱导投保人退保现有保单，购买新的保险产品，损害投保人合法利益",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 45,
+      "category": "营销违规",
+      "risk_tag": "违规捆绑销售",
+      "description": "强制或变相强制消费者购买不需要的保险产品，捆绑销售其他产品",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 46,
+      "category": "营销违规",
+      "risk_tag": "虚假促销",
+      "description": "发布虚假的促销信息、优惠活动，诱导消费者投保",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 47,
+      "category": "营销违规",
+      "risk_tag": "数据造假营销",
+      "description": "伪造营销数据、客户数据，进行虚假营销宣传",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 48,
+      "category": "营销违规",
+      "risk_tag": "账外暗中支付费用",
+      "description": "在账外暗中向中介、客户支付手续费、回扣等不正当利益",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 49,
+      "category": "营销活动",
+      "risk_tag": "自媒体营销违规",
+      "description": "通过自媒体、社交平台发布未经审核的违规营销信息",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 50,
+      "category": "营销活动",
+      "risk_tag": "互联网营销违规",
+      "description": "通过互联网渠道发布违规营销内容，未按监管要求规范营销行为",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 51,
+      "category": "营销活动",
+      "risk_tag": "直播带货违规",
+      "description": "通过直播形式进行保险产品销售时，存在误导、虚假宣传等违规行为",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 52,
+      "category": "营销活动",
+      "risk_tag": "社群营销违规",
+      "description": "通过微信群、QQ群等社群渠道发布违规营销信息，诱导投保",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 53,
+      "category": "营销活动",
+      "risk_tag": "增员广告违规",
+      "description": "发布未经公司授权的增员广告，违规招募从业人员",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 54,
+      "category": "营销活动",
+      "risk_tag": "营销活动未备案",
+      "description": "举办大型营销活动未按监管要求进行备案",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 55,
+      "category": "营销活动",
+      "risk_tag": "线下活动违规",
+      "description": "举办线下产品推介会、沙龙等活动时，存在违规宣传、误导销售等行为",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 56,
+      "category": "营销活动",
+      "risk_tag": "宣传物料违规",
+      "description": "制作、使用未经审核的宣传物料，存在虚假、误导性内容",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 57,
+      "category": "售后违规",
+      "risk_tag": "理赔违规",
+      "description": "在理赔过程中存在拖赔、惜赔、无理拒赔等违规行为",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 58,
+      "category": "售后违规",
+      "risk_tag": "拖赔惜赔",
+      "description": "无正当理由拖延理赔、拒绝赔付，损害被保险人合法利益",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 59,
+      "category": "售后违规",
+      "risk_tag": "虚假理赔",
+      "description": "虚构保险事故、编造虚假理赔资料，进行虚假理赔、套取资金",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 60,
+      "category": "售后违规",
+      "risk_tag": "无理拒赔",
+      "description": "无正当理由拒绝赔付保险金，侵害被保险人合法权益",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 61,
+      "category": "售后违规",
+      "risk_tag": "理赔资料造假",
+      "description": "在理赔过程中伪造、变造理赔资料，骗取保险金",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 62,
+      "category": "售后违规",
+      "risk_tag": "客户投诉处理不当",
+      "description": "未按监管要求及时、妥善处理客户投诉，损害消费者合法权益",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 63,
+      "category": "售后违规",
+      "risk_tag": "保单保全违规",
+      "description": "在保单保全、变更过程中存在违规操作，损害投保人合法利益",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 64,
+      "category": "售后违规",
+      "risk_tag": "退保违规",
+      "description": "在退保过程中存在违规操作，克扣退保金、误导退保等行为",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 65,
+      "category": "售后违规",
+      "risk_tag": "侵占保单利益",
+      "description": "从业人员侵占、挪用保单现金价值、退保金等保单利益",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 66,
+      "category": "售后违规",
+      "risk_tag": "违规办理退保/质押",
+      "description": "未经投保人授权，违规办理退保、保单质押贷款等业务",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 67,
+      "category": "销售渠道",
+      "risk_tag": "银保渠道违规",
+      "description": "在银行保险渠道销售过程中存在误导销售、违规宣传等行为",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 68,
+      "category": "销售渠道",
+      "risk_tag": "中介渠道违规",
+      "description": "对保险中介渠道管控不到位，中介机构存在违规销售行为",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 69,
+      "category": "销售渠道",
+      "risk_tag": "个人代理人违规",
+      "description": "个人保险代理人存在违规销售、误导宣传等行为",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 70,
+      "category": "销售渠道",
+      "risk_tag": "兼业代理违规",
+      "description": "保险兼业代理机构存在违规销售、超出代理范围经营等行为",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 71,
+      "category": "销售渠道",
+      "risk_tag": "异地经营违规",
+      "description": "保险公司分支机构超出批准的经营区域，跨区域异地经营保险业务",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 72,
+      "category": "销售渠道",
+      "risk_tag": "渠道费用违规",
+      "description": "向中介渠道支付超出监管规定的手续费、渠道费用",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 73,
+      "category": "销售渠道",
+      "risk_tag": "非法销售渠道",
+      "description": "通过未取得保险销售资质的非法渠道销售保险产品",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 74,
+      "category": "销售渠道",
+      "risk_tag": "网销违规",
+      "description": "通过互联网保险销售平台存在违规销售、信息披露不规范等行为",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 75,
+      "category": "销售渠道",
+      "risk_tag": "电话扰民",
+      "description": "电销过程中频繁拨打骚扰电话，违反个人信息保护相关规定",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 76,
+      "category": "销售渠道",
+      "risk_tag": "违规派驻网点",
+      "description": "违规向商业银行等合作网点派驻销售人员，从事产品宣传推介活动",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 77,
+      "category": "财务违规",
+      "risk_tag": "财务数据不真实",
+      "description": "编制虚假财务报表、财务资料，财务数据失真",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 78,
+      "category": "财务违规",
+      "risk_tag": "虚假承保套取费用",
+      "description": "通过虚假承保、虚增保费等方式套取费用、资金",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 79,
+      "category": "财务违规",
+      "risk_tag": "账外支付手续费",
+      "description": "在账外暗中向中介机构、从业人员支付手续费、回扣",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 80,
+      "category": "财务违规",
+      "risk_tag": "资金挪用",
+      "description": "从业人员挪用、侵占保险资金、保费资金",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 81,
+      "category": "财务违规",
+      "risk_tag": "侵占保费",
+      "description": "从业人员截留、侵占、挪用投保人缴纳的保费",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 82,
+      "category": "财务违规",
+      "risk_tag": "虚假财务报表",
+      "description": "编制虚假的财务报表、报告，向监管部门报送虚假财务数据",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 83,
+      "category": "财务违规",
+      "risk_tag": "准备金计提违规",
+      "description": "未按监管规定、精算要求计提各项责任准备金，数据失真",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 84,
+      "category": "财务违规",
+      "risk_tag": "费用延迟入账",
+      "description": "违规延迟费用入账时间，调节财务数据、经营结果",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 85,
+      "category": "财务违规",
+      "risk_tag": "账外账",
+      "description": "设立账外账、小金库，隐匿资金、违规收支",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 86,
+      "category": "财务违规",
+      "risk_tag": "洗钱违规",
+      "description": "利用保险业务渠道进行洗钱、非法资金转移活动",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 87,
+      "category": "管理问题",
+      "risk_tag": "内控管理不到位",
+      "description": "未建立或执行严格的内部控制制度，内控体系存在重大缺陷",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 88,
+      "category": "管理问题",
+      "risk_tag": "高管履职违规",
+      "description": "董监高人员未取得任职资格、违规履职，兼任不相容职务",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 89,
+      "category": "管理问题",
+      "risk_tag": "关键岗位空缺",
+      "description": "关键管理岗位、风控岗位长期空缺，未按监管要求配备人员",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 90,
+      "category": "管理问题",
+      "risk_tag": "考核机制违规",
+      "description": "考核评价体系未包含风险合规指标，重业绩轻合规，诱导违规行为",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 91,
+      "category": "管理问题",
+      "risk_tag": "关联交易违规",
+      "description": "未按监管规定进行关联交易管理，关联交易审查不合规、利益输送",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 92,
+      "category": "管理问题",
+      "risk_tag": "内部审计缺失",
+      "description": "内部审计制度不完善，内部审计人员不足，未按规定开展审计工作",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 93,
+      "category": "管理问题",
+      "risk_tag": "离任审计违规",
+      "description": "未按监管规定开展董事、高级管理人员离任审计",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 94,
+      "category": "管理问题",
+      "risk_tag": "从业人员资质违规",
+      "description": "从业人员未取得合法执业资格、资格证书过期，违规开展业务",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 95,
+      "category": "管理问题",
+      "risk_tag": "培训管理不到位",
+      "description": "未按监管要求对从业人员开展合规培训、岗前培训，培训内容不合规",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 96,
+      "category": "管理问题",
+      "risk_tag": "印章管理违规",
+      "description": "印章、单证管理存在漏洞，导致印章被盗用、单证流失等风险",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 97,
+      "category": "合规问题",
+      "risk_tag": "产品条款违规",
+      "description": "保险产品条款存在不合理约定、免责条款违规、表述前后不一等问题",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 98,
+      "category": "合规问题",
+      "risk_tag": "产品开发违规",
+      "description": "产品开发设计偏离保险保障本源，违反监管规定，未按要求报送备案",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 99,
+      "category": "合规问题",
+      "risk_tag": "偿付能力数据不真实",
+      "description": "偿付能力报表、数据不真实、不完整，信息披露不合规",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 100,
+      "category": "合规问题",
+      "risk_tag": "信息披露违规",
+      "description": "未按监管要求进行信息披露，披露的信息不真实、不准确、不完整",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 101,
+      "category": "合规问题",
+      "risk_tag": "反洗钱违规",
+      "description": "未按监管规定履行反洗钱义务，客户身份识别、大额交易报告等违规",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 102,
+      "category": "合规问题",
+      "risk_tag": "单证管理违规",
+      "description": "保险单证、空白保单管理混乱，存在流失、被盗用等风险",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 103,
+      "category": "合规问题",
+      "risk_tag": "数据报送违规",
+      "description": "未按监管要求及时、准确报送业务、财务、偿付能力等数据",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 104,
+      "category": "合规问题",
+      "risk_tag": "档案管理违规",
+      "description": "保险业务档案、客户资料管理不规范，未按规定期限留存",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 105,
+      "category": "合规问题",
+      "risk_tag": "客户信息泄露",
+      "description": "违规泄露、出售客户个人信息，侵害客户信息安全",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 106,
+      "category": "合规问题",
+      "risk_tag": "销售行为可回溯违规",
+      "description": "未按监管要求落实保险销售行为可回溯制度，录音录像不合规",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 107,
+      "category": "承保理赔违规",
+      "risk_tag": "虚假承保",
+      "description": "虚构保险标的、虚假投保信息，进行虚假承保，虚增保费",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 108,
+      "category": "承保理赔违规",
+      "risk_tag": "虚构保险标的",
+      "description": "投保人、被保险人虚构保险标的，骗取保险金",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 109,
+      "category": "承保理赔违规",
+      "risk_tag": "编造虚假事故",
+      "description": "编造未曾发生的保险事故，骗取保险金",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 110,
+      "category": "承保理赔违规",
+      "risk_tag": "夸大损失程度",
+      "description": "夸大保险事故的损失程度，骗取超额保险金",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 111,
+      "category": "承保理赔违规",
+      "risk_tag": "故意制造保险事故",
+      "description": "故意造成保险事故发生，骗取保险金",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 112,
+      "category": "承保理赔违规",
+      "risk_tag": "虚假理赔",
+      "description": "虚构保险事故、编造虚假资料，进行虚假理赔，套取保险资金",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 113,
+      "category": "承保理赔违规",
+      "risk_tag": "核保违规",
+      "description": "核保过程中未尽审核义务，对明显的虚假投保信息未审核发现",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 114,
+      "category": "承保理赔违规",
+      "risk_tag": "核赔违规",
+      "description": "核赔过程中违规操作，对虚假理赔资料未审核发现，违规赔付",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 115,
+      "category": "承保理赔违规",
+      "risk_tag": "代抄体检报告",
+      "description": "代替被保险人抄写体检报告、填写健康告知，误导核保",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 116,
+      "category": "承保理赔违规",
+      "risk_tag": "虚假查勘",
+      "description": "保险事故查勘过程中，伪造查勘记录、虚假查勘，骗取保险金",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 117,
+      "category": "资金运用违规",
+      "risk_tag": "资金运用违规",
+      "description": "保险资金运用未坚持稳健审慎原则，违反监管规定的投资范围、比例",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 118,
+      "category": "资金运用违规",
+      "risk_tag": "违规通道业务",
+      "description": "利用通道业务、多层嵌套投资，规避监管规定，进行监管套利",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 119,
+      "category": "资金运用违规",
+      "risk_tag": "投资集中度违规",
+      "description": "投资单一资产、单一交易对手超出监管规定的集中度上限",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 120,
+      "category": "资金运用违规",
+      "risk_tag": "违规投向禁入行业",
+      "description": "保险资金违规投向国家及监管禁止的行业、产业",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 121,
+      "category": "资金运用违规",
+      "risk_tag": "假委托投资",
+      "description": "从事“假委托”投资，委托投资不合规，妨碍受托人正常履职",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 122,
+      "category": "资金运用违规",
+      "risk_tag": "关联交易利益输送",
+      "description": "通过保险资金运用向关联方输送利益，违规使用保险资金",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 123,
+      "category": "资金运用违规",
+      "risk_tag": "投资能力不足违规",
+      "description": "在不具备相应投资管理能力的情况下，违规开展高风险投资业务",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 124,
+      "category": "资金运用违规",
+      "risk_tag": "投后管理违规",
+      "description": "未按监管规定开展投后管理，投资项目风险管控不到位",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 125,
+      "category": "资金运用违规",
+      "risk_tag": "资金运用审计违规",
+      "description": "未按监管规定开展资金运用内部控制专项外部审计",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 126,
+      "category": "资金运用违规",
+      "risk_tag": "违规融资",
+      "description": "通过保险资金违规向地方政府提供融资，或通过融资平台违规新增地方政府债务",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 127,
+      "category": "保险欺诈",
+      "risk_tag": "保险欺诈",
+      "description": "投保人、被保险人、受益人通过虚构事实、隐瞒真相的方式骗取保险金",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 128,
+      "category": "保险欺诈",
+      "risk_tag": "虚假报案",
+      "description": "向保险公司虚假报案，谎称发生保险事故，骗取保险金",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 129,
+      "category": "保险欺诈",
+      "risk_tag": "骗保骗赔",
+      "description": "通过各种手段骗取保险金、保险赔付，损害保险公司利益",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 130,
+      "category": "保险欺诈",
+      "risk_tag": "团伙欺诈",
+      "description": "有组织的团伙实施保险欺诈行为，规模化骗取保险金",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 131,
+      "category": "保险欺诈",
+      "risk_tag": "内外勾结欺诈",
+      "description": "保险公司内部人员与外部人员勾结，共同实施保险欺诈行为",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 132,
+      "category": "保险欺诈",
+      "risk_tag": "职业骗保人",
+      "description": "职业从事保险欺诈活动，多次实施骗保行为的人员",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 133,
+      "category": "保险欺诈",
+      "risk_tag": "医疗欺诈",
+      "description": "串通医疗机构、医护人员，伪造医疗资料、病历，骗取医疗保险金",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 134,
+      "category": "保险欺诈",
+      "risk_tag": "车险欺诈",
+      "description": "通过故意制造交通事故、伪造事故现场等方式，骗取车险保险金",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 135,
+      "category": "保险欺诈",
+      "risk_tag": "理赔欺诈",
+      "description": "在理赔环节通过伪造资料、夸大损失等方式，骗取保险金",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    },
+    {
+      "source_row": 136,
+      "category": "保险欺诈",
+      "risk_tag": "承保欺诈",
+      "description": "在承保环节通过虚构信息、隐瞒真相，骗取保险合同承保，后续实施骗保",
+      "source_type": "自行补充",
+      "is_supplemental": true,
+      "related_case_count": 0,
+      "coverage_pct": 0.0
+    }
+  ]
+}

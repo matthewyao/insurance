@@ -8,6 +8,7 @@ ROOT_DIR = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT_DIR / "data"
 RAW_DATA_DIR = DATA_DIR / "raw"
 UPLOAD_DIR = DATA_DIR / "uploads"
+RISK_TAG_DATA_PATH = DATA_DIR / "risk_tags.json"
 OUTPUT_DIR = ROOT_DIR / "outputs"
 STATIC_DIR = ROOT_DIR / "static"
 

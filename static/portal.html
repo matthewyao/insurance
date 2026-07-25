@@ -227,7 +227,7 @@
           if (!r.ok) throw new Error(d.detail || '密码不正确');
         }
         $('#msg2').textContent = '验证通过，正在进入系统…'; $('#msg2').classList.add('ok');
-        setTimeout(()=>{ location.href = '/app'; }, 500);
+        setTimeout(()=>{ location.href = '/'; }, 500);
       } catch (err) {
         $('#msg2').textContent = err.message || '验证失败，请重试'; $('#msg2').classList.remove('ok');
         $('#loginBtn').disabled = false;

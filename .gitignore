@@ -18,9 +18,12 @@ env/
 
 # Runtime and local data
 logs/
-data/
+data/*
+!data/insurance_penalties_2025.json
+!data/risk_tags.json
 work/
 tmp/
+.tmp/
 .playwright-mcp/
 *.log
 
@@ -59,5 +62,7 @@ outputs/embedding_cache/
 
 # Local screenshots / visual check artifacts
 insurance-rag-*.png
+output/*.png
+output/*.pptx
 过程文档/预览截图/
 过程文档/原型参考/
